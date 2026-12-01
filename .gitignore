@@ -6,3 +6,6 @@ result-*
 .codegraph/
 .alt/
 odd/
+
+# A local checkout of the GPUI desktop app; not part of this flake.
+gentle-shell-gpui/
