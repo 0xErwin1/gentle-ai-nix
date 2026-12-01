@@ -14,11 +14,11 @@
 # rather than deep inside the renderer with a command-not-found.
 {
   stable = {
-    version = "5.0.0";
+    version = "5.1.0";
     owner = "Gentleman-Programming";
-    rev = "v5.0.0";
-    hash = "sha256-LOU/2In5Yy1EL1HhJanmECnz+jIZal+s8jUCLcBb8PM=";
-    vendorHash = "sha256-A7iVL8Xu6tj6hpU7Xo9D9xhIOKze4H1K5LdQekJ+/oc=";
+    rev = "v5.1.0";
+    hash = "sha256-XZ2MonVony0lBLeNpg0Jky013Uq82CnHXqgUFfdU2d4=";
+    vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = false;
   };
 
@@ -29,16 +29,16 @@
   #
   # The version carries the `-main.` prerelease tag Gentle AI uses to classify a
   # build's evidence channel, so a build from here is never mistaken for stable.
-  # At this pin the tip of main is 41 commits past the commit `v5.0.0` tags;
+  # At this pin the tip of main is three commits past the commit `v5.1.0` tags;
   # main moves on after a release, which is why the two entries stay separate.
   # Every channel carries the Pi
   # package retirement 3.6.0 lacked, so none installs
   # `@juicesharp/rpiv-ask-user-question`.
   beta = {
-    version = "5.0.0-main.d64b1c1ba";
+    version = "5.1.0-main.5b9016e3b";
     owner = "Gentleman-Programming";
-    rev = "d64b1c1baa22cf34d3a8da29050d57103a07cf6a";
-    hash = "sha256-XZ2MonVony0lBLeNpg0Jky013Uq82CnHXqgUFfdU2d4=";
+    rev = "5b9016e3b7c058f85a871fec6e39ade502da3987";
+    hash = "sha256-r92OWW8AkfvU0IxfEReRAHed9T2Bx7kMoJAzDAr1Y0Y=";
     vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = false;
   };
