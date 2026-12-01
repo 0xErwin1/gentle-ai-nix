@@ -71,10 +71,10 @@
   # `providers.<name>.package` exists for, and why an OpenCode configuration
   # without it fails to render from this generation on.
   contract = {
-    version = "5.0.0-main.3283ca62e-declarative-config";
+    version = "5.1.0-main.6a6cb3e98-declarative-config";
     owner = "0xErwin1";
-    rev = "3283ca62e5f9b640e41f2258c2fe89f77bb4917e";
-    hash = "sha256-8nKPDYNNHdVnKPb0/69hvqpPg1Hkwh7ebxYmoH4zmig=";
+    rev = "6a6cb3e98768b042b03e3fdcea5104d3b520de37";
+    hash = "sha256-RVRrG6EYeoegfblswpuxUP9TBQFSAjxLFFITNBgBOxk=";
     vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = true;
   };
