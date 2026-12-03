@@ -29,16 +29,16 @@
   #
   # The version carries the `-main.` prerelease tag Gentle AI uses to classify a
   # build's evidence channel, so a build from here is never mistaken for stable.
-  # At this pin the tip of main is three commits past the commit `v5.1.0` tags;
+  # At this pin the tip of main is 10 commits past the commit `v5.1.0` tags;
   # main moves on after a release, which is why the two entries stay separate.
   # Every channel carries the Pi
   # package retirement 3.6.0 lacked, so none installs
   # `@juicesharp/rpiv-ask-user-question`.
   beta = {
-    version = "5.1.0-main.5b9016e3b";
+    version = "5.1.0-main.a244bf700";
     owner = "Gentleman-Programming";
-    rev = "5b9016e3b7c058f85a871fec6e39ade502da3987";
-    hash = "sha256-r92OWW8AkfvU0IxfEReRAHed9T2Bx7kMoJAzDAr1Y0Y=";
+    rev = "a244bf700dfab0f33c52c2bb0c25c14ce2ac5cbf";
+    hash = "sha256-lxdWzaWlVM66knD9/R8Rpl7lbqqr+YHu5YHF4BYgu7c=";
     vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = false;
   };
