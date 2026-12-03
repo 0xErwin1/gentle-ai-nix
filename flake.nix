@@ -84,6 +84,11 @@
           gentle-shell = gentleShellFor gentlePiReleases.stable;
           gentle-shell-main = gentleShellFor gentlePiReleases.main;
 
+          # Gentle Shell Desktop: the published GPUI/WebKitGTK window, packaged
+          # from upstream's release archive because it is a prebuilt binary
+          # rather than a tree this flake could compile. x86_64-linux only.
+          gentle-shell-gpui = pkgs.callPackage ./packages/gentle-shell-gpui.nix { };
+
           # Reference documentation for every option this module declares.
           # Regenerate the committed copy with:
           #   nix build .#options-doc && cp result docs/options.md
