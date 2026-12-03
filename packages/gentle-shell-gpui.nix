@@ -43,7 +43,6 @@ stdenv.mkDerivation {
   nativeBuildInputs = [
     autoPatchelfHook
     wrapGAppsHook3
-    makeWrapper
   ];
 
   # Resolved from the binary's own NEEDED entries: the window is a WebKitGTK 4.1
@@ -72,14 +71,11 @@ stdenv.mkDerivation {
     install -Dm644 gentle-shell-gpui.desktop \
       $out/share/applications/gentle-shell-gpui.desktop
 
-    # The window sizes its web view from the scale factor GTK reports, and a
-    # fractional display can make that too large. Upstream exposes no zoom
-    # setting, so this wrapper hands back the toolkit's own knob: set
-    # GENTLE_SHELL_GPUI_SCALE (and optionally GENTLE_SHELL_GPUI_DPI_SCALE) to
-    # override what the session reports.
-    wrapProgram $out/bin/gentle-shell-gpui \
-      --run 'if [ -n "''${GENTLE_SHELL_GPUI_SCALE:-}" ]; then export GDK_SCALE="$GENTLE_SHELL_GPUI_SCALE"; fi' \
-      --run 'if [ -n "''${GENTLE_SHELL_GPUI_DPI_SCALE:-}" ]; then export GDK_DPI_SCALE="$GENTLE_SHELL_GPUI_DPI_SCALE"; fi'
+    # The app is GPUI, not GTK: it reads the compositor's scale factor directly
+    # and never consults GDK_SCALE, so no wrapper variable can resize it. Its
+    # own Interface size setting is the knob (`Ctrl -` / Appearance, 50-150%),
+    # and upstream's minimum of 50% covers a doubled Wayland scale.
+
 
     runHook postInstall
   '';
