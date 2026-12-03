@@ -68,16 +68,42 @@ let
       };
     };
   };
+
+  gentleAi_5_1_0 = {
+    version = "5.1.0";
+    assets = {
+      x86_64-linux = {
+        asset = "gentle-ai_5.1.0_linux_amd64.tar.gz";
+        assetSha256 = "a34b845ac4df7f3a120b53d7f3f8a783af3108036232c93ef80708cdd4be73f5";
+        binarySha256 = "66fa5e3c586619abf0a41c04727c4675ab99068f355d4f5d5eec75e1c34a0b17";
+      };
+      aarch64-linux = {
+        asset = "gentle-ai_5.1.0_linux_arm64.tar.gz";
+        assetSha256 = "596fc5bb0846c75fd94eb8e9a10cab5a297dfb3f46ee1c643ed455e09143e122";
+        binarySha256 = "8ffa92180c14d62818de1ae3cdbf0a219b2a7bae52d2c144468f7187ced50e2f";
+      };
+      x86_64-darwin = {
+        asset = "gentle-ai_5.1.0_darwin_amd64.tar.gz";
+        assetSha256 = "7c673126a79b98475c96358da5a77664dc6d690bfc5766420d45ffe1c5ad5486";
+        binarySha256 = "aa2eed8b872df54c64db3a32e8ea0412c9d5a6268ea5609c2a9c9f1a023e1b88";
+      };
+      aarch64-darwin = {
+        asset = "gentle-ai_5.1.0_darwin_arm64.tar.gz";
+        assetSha256 = "f9435841b47dd265904377c64832d5a26646b93a0f703e438a43aa14a8f2b6a1";
+        binarySha256 = "878e66eb4d0c625025e78681fe6c3a043a59064bf5d2e988dbb1372fb7fd08be";
+      };
+    };
+  };
 in
 {
   stable = {
-    source = "npm:gentle-pi@4.9.0";
+    source = "npm:gentle-pi@5.1.0";
 
-    version = "4.9.0";
-    rev = "ce64a9a708e50c0ca899c8023140e63f29f293e1";
-    archiveHash = "sha256-8YVz9EjofyyJ7p+qnDhLXharStN7nrX1BW+rrdCc7n0=";
-    pnpmDepsHash = "sha256-WwHXiOokzoneIUqkjzSV8E9TP7+wL8B3xLr9wu70gJE=";
-    gentleAi = gentleAi_4_6_0;
+    version = "5.1.0";
+    rev = "f8424d1315437883e9ab565e922cc603a1844f15";
+    archiveHash = "sha256-p+1pBzulgCDLU66Po0Z3cHfonQIYG5vXMdsg+rU65Mk=";
+    pnpmDepsHash = "sha256-5Xl6YJ8mitkSVc4uLJWGE+/Zc7cEBguiloY6au7ZKcg=";
+    gentleAi = gentleAi_5_1_0;
   };
 
   # Tracks gentle-shell's main the same way versions.nix's beta channel tracks
@@ -94,10 +120,10 @@ in
   # selecting the separately pinned beta channel does not change the plugin's
   # installer target.
   main = {
-    version = "4.9.0-main.e4f8a4b2";
-    rev = "e4f8a4b2930731c9edfcef63199434b9623190eb";
-    archiveHash = "sha256-0DrN9P3lq7lOENmIWyiNaLlMvg4vmJlG1fWG88fVW2o=";
+    version = "5.1.0-main.77e6c485c";
+    rev = "77e6c485c61e2ae01b6584c7c849dfafabedc9c9";
+    archiveHash = "sha256-uKWcgkxpca+JvQ6bYm9qigqiZwpV37PU+ipENoSJD3c=";
     pnpmDepsHash = "sha256-5Xl6YJ8mitkSVc4uLJWGE+/Zc7cEBguiloY6au7ZKcg=";
-    gentleAi = gentleAi_4_6_0;
+    gentleAi = gentleAi_5_1_0;
   };
 }
