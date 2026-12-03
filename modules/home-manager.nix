@@ -130,6 +130,7 @@ let
   # explicitly is still what carries their options; the desktop only forces them
   # on.
   desktopWantsGentleShell = cfg.desktop.enable;
+  desktopInstalled = cfg.desktop.enable && cfg.desktop.package != null;
 
   piEnabled = (enabledProviders ? pi) || desktopWantsGentleShell;
 
@@ -3617,6 +3618,21 @@ in
     # directories alone and lets Home Manager report a genuine collision instead
     # of one module silently shadowing another's directory.
     home.file = {
+      # The desktop entry and its icon go to `~/.local/share`, which every
+      # desktop reads, rather than relying on a package's own `share` being in
+      # XDG_DATA_DIRS. `Exec` is rewritten to the store path so the entry works
+      # whatever the session's PATH is.
+      ".local/share/applications/gentle-shell-gpui.desktop" = lib.mkIf desktopInstalled {
+        text =
+          builtins.replaceStrings
+            [ "Exec=gentle-shell-gpui" ]
+            [ "Exec=${cfg.desktop.package}/bin/gentle-shell-gpui" ]
+            (builtins.readFile "${cfg.desktop.package}/share/applications/gentle-shell-gpui.desktop");
+      };
+      ".local/share/icons/hicolor/512x512/apps/gentle-shell-gpui.png" = lib.mkIf desktopInstalled {
+        source = "${cfg.desktop.package}/share/icons/hicolor/512x512/apps/gentle-shell-gpui.png";
+      };
+
       gentle-ai = {
         source = "${projected}/tree";
         target = ".";
