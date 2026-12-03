@@ -2660,6 +2660,7 @@ let
     # `gentle-shell` on PATH, and leaving it at its default puts nothing
     # there -- the launcher is opt-in, and it carries its own Pi.
     ++ lib.optional cfg.providers.pi.launcher.enable selectedLauncherPackage
+    ++ lib.optional (cfg.desktop.enable && cfg.desktop.package != null) cfg.desktop.package
   );
 
   enableGroup =
@@ -2966,6 +2967,29 @@ in
       description = ''
         Global review kill switch. Left unset, the machine's own setting stands:
         this is a user-owned choice, so declaring it is opting into managing it.
+      '';
+    };
+
+    desktop.enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether to install Gentle Shell Desktop, the native window that shows
+        Gentle Shell sessions.
+
+        It is not in nixpkgs, so set `desktop.package` to the flake's
+        `gentle-shell-gpui` alongside this. Enabling it without a package
+        installs nothing, because this module cannot supply one itself.
+      '';
+    };
+
+    desktop.package = mkOption {
+      type = types.nullOr types.package;
+      default = null;
+      description = ''
+        The Gentle Shell Desktop build to install, taken from this flake's
+        `gentle-shell-gpui` attribute, which packages upstream's prebuilt
+        release for `x86_64-linux`.
       '';
     };
 

@@ -692,6 +692,55 @@ string
 
 
 
+## programs\.gentle-ai\.desktop\.enable
+
+
+
+Whether to install Gentle Shell Desktop, the native window that shows
+Gentle Shell sessions\.
+
+It is not in nixpkgs, so set ` desktop.package ` to the flake’s
+` gentle-shell-gpui ` alongside this\. Enabling it without a package
+installs nothing, because this module cannot supply one itself\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+## programs\.gentle-ai\.desktop\.package
+
+
+
+The Gentle Shell Desktop build to install, taken from this flake’s
+` gentle-shell-gpui ` attribute, which packages upstream’s prebuilt
+release for ` x86_64-linux `\.
+
+
+
+*Type:*
+null or package
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
 ## programs\.gentle-ai\.document
 
 
@@ -2822,8 +2871,6 @@ one of “main”, “stable”
 
 ## programs\.gentle-ai\.providers\.\<name>\.secrets\.merge
 
-
-
 Like ` programs.gentle-ai.secrets.merge `, but every path is
 relative to ‹name›'s own root; see ` paths ` above for the
 ` ../ ` escape hatch and how a per-provider path is resolved to
@@ -2906,6 +2953,8 @@ list of string
 
 
 ## programs\.gentle-ai\.providers\.\<name>\.settings
+
+
 
 Provider-specific configuration the neutral contract does not model\.
 It is recursively merged into this provider’s settings and no other’s\.
