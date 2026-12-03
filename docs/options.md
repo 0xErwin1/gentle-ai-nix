@@ -736,7 +736,7 @@ null or package
 *Default:*
 
 ```nix
-null
+"the packaged upstream release, built from this flake"
 ```
 
 

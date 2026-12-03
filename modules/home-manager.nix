@@ -2995,7 +2995,8 @@ in
 
     desktop.package = mkOption {
       type = types.nullOr types.package;
-      default = null;
+      defaultText = "the packaged upstream release, built from this flake";
+      default = pkgs.callPackage ../packages/gentle-shell-gpui.nix { };
       description = ''
         The Gentle Shell Desktop build to install, taken from this flake's
         `gentle-shell-gpui` attribute, which packages upstream's prebuilt
