@@ -124,7 +124,14 @@ let
   gentleEngramPiPluginPath = ".pi/gentle-ai/plugins/gentle-engram";
   gentleEngramPiHomePath = "${config.home.homeDirectory}/${gentleEngramPiPluginPath}";
 
-  piEnabled = enabledProviders ? pi;
+  # Gentle Shell Desktop drives `gentle-shell` (and the Pi it boots) under its
+  # own window, so enabling it enables them: a desktop without the launcher
+  # underneath is a window with nothing to run. Declaring the launcher or Pi
+  # explicitly is still what carries their options; the desktop only forces them
+  # on.
+  desktopWantsGentleShell = cfg.desktop.enable;
+
+  piEnabled = (enabledProviders ? pi) || desktopWantsGentleShell;
 
   # Only Pi reads `packages`; a non-pi provider setting it is named here so
   # the assertion below can point at exactly the providers at fault.
@@ -287,7 +294,7 @@ let
   launcherGentlePiPath = "${selectedLauncherPackage}/lib/gentle-shell";
 
   gentlePiSelectedSource =
-    if cfg.providers.pi.launcher.enable then
+    if (cfg.providers.pi.launcher.enable || desktopWantsGentleShell) then
       launcherGentlePiPath
     else
       gentlePiSource selectedGentlePiRelease;
@@ -2659,7 +2666,9 @@ let
     # The standalone launcher rides the same list: enabling it is what puts
     # `gentle-shell` on PATH, and leaving it at its default puts nothing
     # there -- the launcher is opt-in, and it carries its own Pi.
-    ++ lib.optional cfg.providers.pi.launcher.enable selectedLauncherPackage
+    ++ lib.optional (
+      cfg.providers.pi.launcher.enable || desktopWantsGentleShell
+    ) selectedLauncherPackage
     ++ lib.optional (cfg.desktop.enable && cfg.desktop.package != null) cfg.desktop.package
   );
 
