@@ -120,10 +120,10 @@ in
   # selecting the separately pinned beta channel does not change the plugin's
   # installer target.
   main = {
-    version = "5.1.0-main.77e6c485c";
-    rev = "77e6c485c61e2ae01b6584c7c849dfafabedc9c9";
-    archiveHash = "sha256-uKWcgkxpca+JvQ6bYm9qigqiZwpV37PU+ipENoSJD3c=";
-    pnpmDepsHash = "sha256-5Xl6YJ8mitkSVc4uLJWGE+/Zc7cEBguiloY6au7ZKcg=";
+    version = "5.1.0-main.e769621d8";
+    rev = "e769621d874a0d6046dfc96c2d24f227bfaf5eb9";
+    archiveHash = "sha256-oTskM765sIJlauCJcZgKLxNLNRI0sxV2Udmlfc9QHhw=";
+    pnpmDepsHash = "sha256-ho7ZFnIByZr6kvY7CIEfehdYSPyVdBq2LzjYOXQpPN8=";
     gentleAi = gentleAi_5_1_0;
   };
 }
