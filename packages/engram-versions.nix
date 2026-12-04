@@ -7,14 +7,14 @@
 #   nix-prefetch-url --unpack https://github.com/Gentleman-Programming/engram/archive/<ref>.tar.gz
 #   nix hash convert --hash-algo sha256 --to sri <hash>
 {
-  # The newest tagged release. Its Pi plugin is `gentle-engram@0.7.0`,
+  # The newest tagged release. Its Pi plugin is `gentle-engram@0.8.0`,
   # the exact npm version the module pins for this channel. The pair is read
   # from the release's own `plugin/pi/package.json`, not from npm's `latest`:
   # the plugin's own tags can run ahead of the core release.
   stable = {
-    version = "3.7.0";
-    rev = "v3.7.0";
-    hash = "sha256-RuNg8m+zspKQy5m10ay+Y7dWKCJrDPOGAD0TRPGFSm0=";
+    version = "3.7.2";
+    rev = "v3.7.2";
+    hash = "sha256-8vychLARVy7Ry+7hXx+NxnUR0KIUC5nJA+1XFduDB/M=";
     vendorHash = "sha256-uNoFAUJfu3SFU9OqT1AJvHKKN6t6oPo6nC6GEbYhYJs=";
   };
 
@@ -26,15 +26,13 @@
   # the plugin is built from the same source and linked into the rendered tree.
   #
   # The version carries the `-main.` prerelease tag so a build from here is
-  # never mistaken for a release. This revision is eleven commits past the commit
-  # the `v3.7.0` tag names; its Pi plugin is still `gentle-engram@0.7.0`, the one
-  # the stable channel ships. Main has moved past it, but the commits since raise
-  # the `go` directive to 1.26.11 while this flake's nixpkgs still ships 1.26.8,
-  # so the channel stays on the newest revision that builds.
+  # never mistaken for a release. This revision sits past the `v3.7.2` tag and
+  # carries the same `gentle-engram@0.8.0` plugin the release ships, so the two
+  # channels differ in provenance, not in the plugin they install.
   main = {
-    version = "3.7.0-main.8dd4cb22";
-    rev = "8dd4cb227178aef4e391172ff3d8d7b6a593d1fb";
-    hash = "sha256-t7Ng29PoA/rrNsljMbSyAzI3bQjbgEq9Eneae64c+48=";
+    version = "3.7.2-main.11521f4";
+    rev = "11521f4f3776db6d94dc17c11731bad35b71c7bc";
+    hash = "sha256-uofw1jgPnflID2I3mJl94e/4ukJzDVgQ33MgA+XxmmU=";
     vendorHash = "sha256-uNoFAUJfu3SFU9OqT1AJvHKKN6t6oPo6nC6GEbYhYJs=";
   };
 }
