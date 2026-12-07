@@ -131,6 +131,7 @@ let
   # on.
   desktopWantsGentleShell = cfg.desktop.enable;
   desktopInstalled = cfg.desktop.enable && cfg.desktop.package != null;
+  diagramRendererProvided = desktopInstalled && cfg.desktop.setup.diagramRenderer.enable;
 
   piEnabled = (enabledProviders ? pi) || desktopWantsGentleShell;
 
@@ -3004,6 +3005,30 @@ in
       '';
     };
 
+    desktop.setup.diagramRenderer.enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether to provide the Mermaid diagram renderer Gentle Shell Desktop
+        uses in Markdown previews.
+
+        The app installs it on demand from upstream's release, into
+        `gentle-shell-gpui/toolchain/bin` under the XDG data directory, and
+        looks nowhere else. Providing it here writes the same file, so the app
+        reports the renderer as installed instead of downloading it.
+      '';
+    };
+
+    desktop.setup.diagramRenderer.package = mkOption {
+      type = types.package;
+      defaultText = "the pinned merman release, built from this flake";
+      default = pkgs.callPackage ../packages/gentle-shell-merman.nix { };
+      description = ''
+        The diagram renderer to provide, `merman-cli` from the release the app
+        pins. Its only supported platform is `x86_64-linux`.
+      '';
+    };
+
     telemetry.enable = mkOption {
       type = types.bool;
       default = true;
@@ -3610,6 +3635,15 @@ in
       // lib.optionalAttrs (cfg.providers.pi.orchestratorMode != null) {
         GENTLE_PI_ORCHESTRATOR_MODE = cfg.providers.pi.orchestratorMode;
       };
+
+    # The diagram renderer Gentle Shell Desktop downloads on demand, written
+    # where the app looks instead: `toolchain_dir()` under its data folder.
+    # `xdg.dataFile` follows XDG_DATA_HOME the same way the app's own data dir
+    # does, so the file lands beside the app's state rather than beside a guess.
+    xdg.dataFile = lib.mkIf diagramRendererProvided {
+      "gentle-shell-gpui/toolchain/bin/merman-cli".source =
+        "${cfg.desktop.setup.diagramRenderer.package}/bin/merman-cli";
+    };
 
     home.packages = packages;
 

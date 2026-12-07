@@ -741,6 +741,55 @@ null or package
 
 
 
+## programs\.gentle-ai\.desktop\.setup\.diagramRenderer\.enable
+
+
+
+Whether to provide the Mermaid diagram renderer Gentle Shell Desktop
+uses in Markdown previews\.
+
+The app installs it on demand from upstream’s release, into
+` gentle-shell-gpui/toolchain/bin ` under the XDG data directory, and
+looks nowhere else\. Providing it here writes the same file, so the app
+reports the renderer as installed instead of downloading it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+## programs\.gentle-ai\.desktop\.setup\.diagramRenderer\.package
+
+
+
+The diagram renderer to provide, ` merman-cli ` from the release the app
+pins\. Its only supported platform is ` x86_64-linux `\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+"the pinned merman release, built from this flake"
+```
+
+
+
 ## programs\.gentle-ai\.document
 
 
@@ -2810,8 +2859,6 @@ false
 
 ## programs\.gentle-ai\.providers\.\<name>\.quietTools
 
-
-
 Whether Pi renders its own tool rows for the commands the harness
 already shows (` read `, ` bash `, ` ls `, ` find `, ` grep `) quietly\. With
 it off, ` GENTLE_PI_QUIET_TOOLS=0 ` is exported for the session so
@@ -2870,6 +2917,8 @@ one of “main”, “stable”
 
 
 ## programs\.gentle-ai\.providers\.\<name>\.secrets\.merge
+
+
 
 Like ` programs.gentle-ai.secrets.merge `, but every path is
 relative to ‹name›'s own root; see ` paths ` above for the

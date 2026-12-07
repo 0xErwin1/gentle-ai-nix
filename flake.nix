@@ -89,6 +89,10 @@
           # rather than a tree this flake could compile. x86_64-linux only.
           gentle-shell-gpui = pkgs.callPackage ./packages/gentle-shell-gpui.nix { };
 
+          # The Mermaid renderer the desktop's SET UP panel would download, so a
+          # declarative install can provide it instead. x86_64-linux only.
+          gentle-shell-merman = pkgs.callPackage ./packages/gentle-shell-merman.nix { };
+
           # Reference documentation for every option this module declares.
           # Regenerate the committed copy with:
           #   nix build .#options-doc && cp result docs/options.md
