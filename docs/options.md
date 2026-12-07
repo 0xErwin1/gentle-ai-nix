@@ -753,6 +753,10 @@ prefix, and each ` bindings ` entry names ` keys ` with an ` action `, or
 built-in defaults, so this is how a default chord is taken away rather
 than added\.
 
+The file belongs to the app, so this seeds it: activation writes it when
+it is missing or unchanged since the last switch, and leaves it alone
+once the app has written it\. Nothing here is a symlink into the store\.
+
 
 
 *Type:*

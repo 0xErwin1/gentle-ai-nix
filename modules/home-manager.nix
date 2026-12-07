@@ -3048,6 +3048,10 @@ in
         `action = null` to leave those keys unbound. Entries win over the
         built-in defaults, so this is how a default chord is taken away rather
         than added.
+
+        The file belongs to the app, so this seeds it: activation writes it when
+        it is missing or unchanged since the last switch, and leaves it alone
+        once the app has written it. Nothing here is a symlink into the store.
       '';
     };
 
@@ -3666,10 +3670,6 @@ in
       "gentle-shell-gpui/toolchain/bin/merman-cli" = lib.mkIf diagramRendererProvided {
         source = "${cfg.desktop.setup.diagramRenderer.package}/bin/merman-cli";
       };
-      # The keymap Configuration -> Keyboard edits, so it can be declared.
-      "gentle-shell-gpui/keymap.json" = lib.mkIf (desktopInstalled && cfg.desktop.keymap != null) {
-        text = builtins.toJSON cfg.desktop.keymap;
-      };
     };
 
     home.packages = packages;
@@ -3716,6 +3716,34 @@ in
     # here leaves doctor reporting an installation that is plainly present as
     # absent, and recommending it be installed again. Adopting records the
     # document without claiming a single file.
+    # The keymap is a file the app owns: Configuration -> Keyboard writes it,
+    # and a Home Manager symlink would either be replaced by the app's own write
+    # or refuse the next switch. So the declaration seeds a real file instead of
+    # linking one, and only takes the file back when the declaration itself
+    # changed between two switches and the app has not touched it since.
+    home.activation.gentleAiDesktopKeymap = lib.mkIf (desktopInstalled && cfg.desktop.keymap != null) (
+      lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        target="${config.xdg.dataHome}/gentle-shell-gpui/keymap.json"
+        marker="$target.declared"
+        declared=${pkgs.writeText "gentle-shell-gpui-keymap.json" (builtins.toJSON cfg.desktop.keymap)}
+
+        run mkdir -p "$(dirname "$target")"
+        # A symlink from an older generation can only be replaced, never written
+        # through: its target lives in the store.
+        if [ -L "$target" ]; then run rm -f "$target"; fi
+
+        if [ ! -e "$target" ] || cmp -s "$target" "$declared"; then
+          run cp "$declared" "$target"
+          run cp "$declared" "$marker"
+        elif [ -e "$marker" ] && cmp -s "$target" "$marker"; then
+          run cp "$declared" "$target"
+          run cp "$declared" "$marker"
+        else
+          echo "gentle-ai: $target was changed from the app since the last switch; keeping it" >&2
+        fi
+      ''
+    );
+
     home.activation.gentleAiAdopt = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run ${lib.getExe cfg.package} config adopt \
         --config ${documentFile} \
