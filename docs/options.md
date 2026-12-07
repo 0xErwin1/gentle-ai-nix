@@ -741,6 +741,48 @@ null or package
 
 
 
+## programs\.gentle-ai\.desktop\.keymap
+
+
+
+The desktop’s ` keymap.json `, written where the app reads it\.
+
+Its schema is the one Configuration -> Keyboard edits: ` leader ` sets the
+prefix, and each ` bindings ` entry names ` keys ` with an ` action `, or
+` action = null ` to leave those keys unbound\. Entries win over the
+built-in defaults, so this is how a default chord is taken away rather
+than added\.
+
+
+
+*Type:*
+null or (attribute set)
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
+*Example:*
+
+```nix
+{
+  bindings = [
+    {
+      action = null;
+      keys = "ctrl-w";
+    }
+  ];
+}
+```
+
+
+
 ## programs\.gentle-ai\.desktop\.setup\.diagramRenderer\.enable
 
 
@@ -2827,8 +2869,6 @@ false
 
 ## programs\.gentle-ai\.providers\.\<name>\.provisionRefresh
 
-
-
 Run this client’s provisioning commands on every activation instead
 of once per change to the command list\.
 
@@ -2858,6 +2898,8 @@ false
 
 
 ## programs\.gentle-ai\.providers\.\<name>\.quietTools
+
+
 
 Whether Pi renders its own tool rows for the commands the harness
 already shows (` read `, ` bash `, ` ls `, ` find `, ` grep `) quietly\. With

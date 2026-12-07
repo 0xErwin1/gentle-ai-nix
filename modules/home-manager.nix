@@ -3029,6 +3029,28 @@ in
       '';
     };
 
+    desktop.keymap = mkOption {
+      type = types.nullOr types.attrs;
+      default = null;
+      example = {
+        bindings = [
+          {
+            keys = "ctrl-w";
+            action = null;
+          }
+        ];
+      };
+      description = ''
+        The desktop's `keymap.json`, written where the app reads it.
+
+        Its schema is the one Configuration -> Keyboard edits: `leader` sets the
+        prefix, and each `bindings` entry names `keys` with an `action`, or
+        `action = null` to leave those keys unbound. Entries win over the
+        built-in defaults, so this is how a default chord is taken away rather
+        than added.
+      '';
+    };
+
     telemetry.enable = mkOption {
       type = types.bool;
       default = true;
@@ -3636,13 +3658,18 @@ in
         GENTLE_PI_ORCHESTRATOR_MODE = cfg.providers.pi.orchestratorMode;
       };
 
-    # The diagram renderer Gentle Shell Desktop downloads on demand, written
-    # where the app looks instead: `toolchain_dir()` under its data folder.
+    # Both live in the data folder the app resolves, not beside a guess:
     # `xdg.dataFile` follows XDG_DATA_HOME the same way the app's own data dir
-    # does, so the file lands beside the app's state rather than beside a guess.
-    xdg.dataFile = lib.mkIf diagramRendererProvided {
-      "gentle-shell-gpui/toolchain/bin/merman-cli".source =
-        "${cfg.desktop.setup.diagramRenderer.package}/bin/merman-cli";
+    # does.
+    xdg.dataFile = {
+      # The diagram renderer the app would otherwise download on demand.
+      "gentle-shell-gpui/toolchain/bin/merman-cli" = lib.mkIf diagramRendererProvided {
+        source = "${cfg.desktop.setup.diagramRenderer.package}/bin/merman-cli";
+      };
+      # The keymap Configuration -> Keyboard edits, so it can be declared.
+      "gentle-shell-gpui/keymap.json" = lib.mkIf (desktopInstalled && cfg.desktop.keymap != null) {
+        text = builtins.toJSON cfg.desktop.keymap;
+      };
     };
 
     home.packages = packages;
