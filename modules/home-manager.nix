@@ -3728,16 +3728,22 @@ in
         declared=${pkgs.writeText "gentle-shell-gpui-keymap.json" (builtins.toJSON cfg.desktop.keymap)}
 
         run mkdir -p "$(dirname "$target")"
-        # A symlink from an older generation can only be replaced, never written
-        # through: its target lives in the store.
-        if [ -L "$target" ]; then run rm -f "$target"; fi
+
+        # The declaration is copied out of the store, so a plain `cp` lands
+        # read-only and the next activation cannot overwrite its own file.
+        # Every write replaces the path and installs it with a writable mode;
+        # a symlink from an older generation is replaced the same way, since
+        # writing through it would fail on the store's own permissions.
+        write() {
+          run rm -f "$target" "$marker"
+          run install -m 644 "$declared" "$target"
+          run install -m 644 "$declared" "$marker"
+        }
 
         if [ ! -e "$target" ] || cmp -s "$target" "$declared"; then
-          run cp "$declared" "$target"
-          run cp "$declared" "$marker"
+          write
         elif [ -e "$marker" ] && cmp -s "$target" "$marker"; then
-          run cp "$declared" "$target"
-          run cp "$declared" "$marker"
+          write
         else
           echo "gentle-ai: $target was changed from the app since the last switch; keeping it" >&2
         fi
