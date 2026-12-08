@@ -35,10 +35,10 @@
   # package retirement 3.6.0 lacked, so none installs
   # `@juicesharp/rpiv-ask-user-question`.
   beta = {
-    version = "5.1.0-main.413c4f92";
+    version = "5.1.0-main.016db31b";
     owner = "Gentleman-Programming";
-    rev = "413c4f92db4f12c539ad57b9e17aeae41aa9b183";
-    hash = "sha256-mDoPlUXRbczbXAMR8KhuTYBvjZ67205i8ujCdYEqOLU=";
+    rev = "016db31bbff71a57c9209ec5833a9ee556e62872";
+    hash = "sha256-BbDKrbxrq2VC17IApvuMfsixYuj8a2iERK5PdAItk6k=";
     vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = false;
   };
@@ -71,10 +71,10 @@
   # `providers.<name>.package` exists for, and why an OpenCode configuration
   # without it fails to render from this generation on.
   contract = {
-    version = "5.1.0-main.b94de6e2a-declarative-config";
+    version = "5.1.0-main.2ca65fb2b-declarative-config";
     owner = "0xErwin1";
-    rev = "b94de6e2a6b8514000e2b49f80b8789eb32d6c03";
-    hash = "sha256-xhfqJC3HAQVdm5aKM3eeuCT4ZvJMC5/EGWEclNSb2OQ=";
+    rev = "2ca65fb2bfdd70b3491a13e16c43a5283e5b0721";
+    hash = "sha256-NBjSUpZhd2Xp1Rk66820CUSEVeNaVNG/kcP0GFKdVtQ=";
     vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = true;
   };

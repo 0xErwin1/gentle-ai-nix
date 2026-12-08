@@ -69,6 +69,32 @@ let
     };
   };
 
+  gentleAi_5_2_0 = {
+    version = "5.2.0";
+    assets = {
+      x86_64-linux = {
+        asset = "gentle-ai_5.2.0_linux_amd64.tar.gz";
+        assetSha256 = "da6615388351f0ace4086dd02b330eada49e1e8bbc544ffcab8243ecff51d7c0";
+        binarySha256 = "df026d27dd354d8622a6ce247775bd779610390d13f3efabf7d2549920c96e00";
+      };
+      aarch64-linux = {
+        asset = "gentle-ai_5.2.0_linux_arm64.tar.gz";
+        assetSha256 = "e2f23c7e2321cc4f137b3d26991ee22d7c9a0856911ab0195eb737e038c87005";
+        binarySha256 = "c9b345c04971f78b98991829e5237f528cea84dafbb916e6a64860616b425bbe";
+      };
+      x86_64-darwin = {
+        asset = "gentle-ai_5.2.0_darwin_amd64.tar.gz";
+        assetSha256 = "28874026c9248c0e0568ec9e1bb80f00e11cf1cec84d196173ef9807f54d4038";
+        binarySha256 = "e6304d53a7ef45829bf7688a819747d36d116057e267abe167081146b440d6a9";
+      };
+      aarch64-darwin = {
+        asset = "gentle-ai_5.2.0_darwin_arm64.tar.gz";
+        assetSha256 = "76ba7a3b1a06a772d25248951ff614e2eeffac4fe4d063a2e449d98161462b07";
+        binarySha256 = "500760af4dbcb3a11656c2e50596722195599b6c16f7526519f94c31240278bd";
+      };
+    };
+  };
+
   gentleAi_5_1_0 = {
     version = "5.1.0";
     assets = {
@@ -97,13 +123,13 @@ let
 in
 {
   stable = {
-    source = "npm:gentle-pi@5.1.0";
+    source = "npm:gentle-pi@5.2.1";
 
-    version = "5.1.0";
-    rev = "f8424d1315437883e9ab565e922cc603a1844f15";
-    archiveHash = "sha256-p+1pBzulgCDLU66Po0Z3cHfonQIYG5vXMdsg+rU65Mk=";
-    pnpmDepsHash = "sha256-5Xl6YJ8mitkSVc4uLJWGE+/Zc7cEBguiloY6au7ZKcg=";
-    gentleAi = gentleAi_5_1_0;
+    version = "5.2.1";
+    rev = "cd91ec4714442e0c301de4238f34239aa82218b7";
+    archiveHash = "sha256-BWauNoQk/eXonpp4h/+3wqDdwygYapv8gpMSOgDYZvY=";
+    pnpmDepsHash = "sha256-ho7ZFnIByZr6kvY7CIEfehdYSPyVdBq2LzjYOXQpPN8=";
+    gentleAi = gentleAi_5_2_0;
   };
 
   # Tracks gentle-shell's main the same way versions.nix's beta channel tracks
@@ -120,10 +146,10 @@ in
   # selecting the separately pinned beta channel does not change the plugin's
   # installer target.
   main = {
-    version = "5.1.0-main.09cf5497e";
-    rev = "09cf5497e02e0c06491395bb7180697d473a425e";
-    archiveHash = "sha256-lRksddr85hlILe4IQ+883U6S3xiA5hy4l4VMP0woo9s=";
+    version = "5.2.1-main.cd91ec47";
+    rev = "cd91ec4714442e0c301de4238f34239aa82218b7";
+    archiveHash = "sha256-BWauNoQk/eXonpp4h/+3wqDdwygYapv8gpMSOgDYZvY=";
     pnpmDepsHash = "sha256-ho7ZFnIByZr6kvY7CIEfehdYSPyVdBq2LzjYOXQpPN8=";
-    gentleAi = gentleAi_5_1_0;
+    gentleAi = gentleAi_5_2_0;
   };
 }

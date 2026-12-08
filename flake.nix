@@ -93,6 +93,10 @@
           # declarative install can provide it instead. x86_64-linux only.
           gentle-shell-merman = pkgs.callPackage ./packages/gentle-shell-merman.nix { };
 
+          # Gentle Shell Desktop compiled from its default branch, for anyone who
+          # wants the tip before a release carries it. x86_64-linux only.
+          gentle-shell-gpui-main = pkgs.callPackage ./packages/gentle-shell-gpui-main.nix { };
+
           # Reference documentation for every option this module declares.
           # Regenerate the committed copy with:
           #   nix build .#options-doc && cp result docs/options.md
