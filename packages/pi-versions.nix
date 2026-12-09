@@ -22,10 +22,10 @@
 # Refresh main with:
 #   git ls-remote https://github.com/Gentleman-Programming/gentle-shell main
 #
-# `stable` is npm's `gentle-pi@4.9.0`, which needs Node >= 22.19 and Pi >= 1.2.0.
+# `stable` is npm's `gentle-pi@5.2.1`, which needs Node >= 22.19 and Pi >= 1.2.0.
 # Pinning the npm source makes a switch
 # converge on the release this flake tested, rather than whatever `latest`
-# resolves to when Pi runs its installer. `rev` is the commit the `v4.9.0`
+# resolves to when Pi runs its installer. `rev` is the commit the `v5.2.1`
 # tag peels to, which is where the launcher build comes from.
 #
 # `gentleAi` is the Gentle AI runtime the launcher build carries in its package
@@ -136,19 +136,19 @@ in
   # Gentle AI's own: a pin is how a flake expresses a branch, and refreshing
   # it is what letting Pi install the tip of main again would have done.
   #
-  # This revision is the tip of gentle-shell's `main`, 91 commits past the
-  # commit the `v4.9.0` tag peels to; `package.json` there reads `4.9.0`,
+  # This revision is the tip of gentle-shell's `main`, 33 commits past the
+  # commit the `v5.2.1` tag peels to; `package.json` there reads `5.2.1`,
   # the release `stable` above names on npm. The `-main.` prerelease label keeps a build
   # from here from being mistaken for that published release.
   #
-  # The plugin installs Gentle AI v4.6.0 through `INSTALLER_VERSION` in
+  # The plugin installs Gentle AI v5.2.0 through `INSTALLER_VERSION` in
   # `scripts/gentle-ai-installer.mjs`. That matches this flake's stable channel;
   # selecting the separately pinned beta channel does not change the plugin's
   # installer target.
   main = {
-    version = "5.2.1-main.cd91ec47";
-    rev = "cd91ec4714442e0c301de4238f34239aa82218b7";
-    archiveHash = "sha256-BWauNoQk/eXonpp4h/+3wqDdwygYapv8gpMSOgDYZvY=";
+    version = "5.2.1-main.57c8945f";
+    rev = "57c8945fc7b8313006f22f2b89758f00a4c38f43";
+    archiveHash = "sha256-KaEGDuur2gxiiYa36piFLlCKtipnn0J+YEArJiZ/2No=";
     pnpmDepsHash = "sha256-ho7ZFnIByZr6kvY7CIEfehdYSPyVdBq2LzjYOXQpPN8=";
     gentleAi = gentleAi_5_2_0;
   };
