@@ -2393,6 +2393,33 @@ attribute set of (submodule)
 
 
 
+## programs\.gentle-ai\.providers\.\<name>\.profiles\.\<name>\.controlledEngineering
+
+
+
+Turn on gentle-pi’s Controlled Engineering for this profile: authoring
+rules against machinery nobody asked for, plus its writer and
+verifier reminders\.
+
+Only Pi carries this, beside ` workflow ` in gentle-pi’s own profile
+store\. ` false ` writes nothing, so leaving it off keeps the rendered
+document exactly as it was; on its own it keeps the ` organic ` mode\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
 ## programs\.gentle-ai\.providers\.\<name>\.profiles\.\<name>\.defaultEffort
 
 
@@ -2840,8 +2867,6 @@ attribute set of string
 
 ## programs\.gentle-ai\.providers\.\<name>\.provisionPackages
 
-
-
 Run the package installation this client’s harness needs, using the
 client’s own tool, during activation\.
 
@@ -2872,6 +2897,8 @@ false
 
 
 ## programs\.gentle-ai\.providers\.\<name>\.provisionRefresh
+
+
 
 Run this client’s provisioning commands on every activation instead
 of once per change to the command list\.

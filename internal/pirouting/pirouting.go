@@ -84,7 +84,23 @@ type Profile struct {
 	// "full-delegation" mode is written and a profile that never opted in
 	// serializes exactly as it did before this field existed.
 	Workflow string `json:"workflow,omitempty"`
+
+	// ControlledEngineering turns on gentle-pi's Controlled Engineering
+	// authoring rules for this profile. gentle-pi reads only an exact `true`
+	// and never writes the key while it is off, so false writes nothing.
+	ControlledEngineering bool `json:"controlledEngineering,omitempty"`
 }
+
+// profileWorkflow is gentle-pi's ProfileWorkflow entry (lib/agent-profiles.ts):
+// an object, never a bare string, which gentle-pi drops as malformed.
+type profileWorkflow struct {
+	OrchestratorMode      string `json:"orchestratorMode"`
+	ControlledEngineering bool   `json:"controlledEngineering,omitempty"`
+}
+
+// defaultOrchestratorMode is gentle-pi's DEFAULT_ORCHESTRATOR_MODE, written
+// when a profile declares Controlled Engineering without a mode.
+const defaultOrchestratorMode = "organic"
 
 // Spec is gentle-nix pi routing's own input contract: what the Nix module
 // writes from providers.pi.{models,profiles,activeProfile,modelFamily,
@@ -410,10 +426,11 @@ type profilesDocument struct {
 	Active   string                    `json:"active,omitempty"`
 	Profiles map[string]map[string]any `json:"profiles"`
 
-	// Workflow carries each profile's orchestrator workflow mode, keyed by
-	// profile name, beside the profiles rather than inside them: gentle-pi
-	// reads a profile's own keys as agent names, and "organic" needs no entry.
-	Workflow map[string]string `json:"workflow,omitempty"`
+	// Workflow carries each profile's workflow entry (orchestrator mode and
+	// Controlled Engineering), keyed by profile name, beside the profiles
+	// rather than inside them: gentle-pi reads a profile's own keys as agent
+	// names, and a profile on every default needs no entry.
+	Workflow map[string]profileWorkflow `json:"workflow,omitempty"`
 }
 
 const profilesKind = "gentle-pi.agent_model_profiles"
@@ -438,13 +455,20 @@ func marshalProfilesDocument(spec Spec) ([]byte, error) {
 	}
 
 	for name, profile := range spec.Profiles {
-		if profile.Workflow == "" {
+		if profile.Workflow == "" && !profile.ControlledEngineering {
 			continue
 		}
-		if document.Workflow == nil {
-			document.Workflow = make(map[string]string, 1)
+		mode := profile.Workflow
+		if mode == "" {
+			mode = defaultOrchestratorMode
 		}
-		document.Workflow[name] = profile.Workflow
+		if document.Workflow == nil {
+			document.Workflow = make(map[string]profileWorkflow, 1)
+		}
+		document.Workflow[name] = profileWorkflow{
+			OrchestratorMode:      mode,
+			ControlledEngineering: profile.ControlledEngineering,
+		}
 	}
 
 	encoded, err := json.MarshalIndent(document, "", "  ")

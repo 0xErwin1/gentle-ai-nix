@@ -270,12 +270,14 @@ func TestProfilesDocumentCarriesOnlyDeclaredFullDelegation(t *testing.T) {
 	if err := json.Unmarshal(after, &declaredDoc); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	var workflow map[string]string
+	// Each entry is gentle-pi's ProfileWorkflow object: a bare string reads as
+	// a malformed entry there and is dropped, so the mode would never apply.
+	var workflow map[string]map[string]any
 	if err := json.Unmarshal(declaredDoc["workflow"], &workflow); err != nil {
 		t.Fatalf("the declared mode is absent from the document: %v\n%s", err, after)
 	}
-	if got := workflow["heavy"]; got != "full-delegation" {
-		t.Fatalf("workflow[heavy] = %q, want full-delegation", got)
+	if got := workflow["heavy"]; len(got) != 1 || got["orchestratorMode"] != "full-delegation" {
+		t.Fatalf("workflow[heavy] = %v, want exactly {orchestratorMode: full-delegation}", got)
 	}
 	if _, ok := workflow["quiet"]; ok {
 		t.Fatalf("a profile that declares nothing must have no workflow entry: %v", workflow)
@@ -304,6 +306,50 @@ func TestProfilesDocumentCarriesOnlyDeclaredFullDelegation(t *testing.T) {
 	}
 	if string(beforeProfiles["quiet"]) != string(afterProfiles["quiet"]) {
 		t.Fatalf("the undeclaring profile changed:\nbefore %s\nafter  %s", beforeProfiles["quiet"], afterProfiles["quiet"])
+	}
+}
+
+// TestProfilesDocumentCarriesControlledEngineering pins gentle-pi's
+// ProfileWorkflow.controlledEngineering: only a declared `true` is written, it
+// rides the same per-profile workflow entry as the orchestrator mode, and a
+// profile that declares it alone keeps the default `organic` mode.
+func TestProfilesDocumentCarriesControlledEngineering(t *testing.T) {
+	orchestrator := &ModelAssignment{Provider: "anthropic", Model: "claude-opus-5"}
+	document, err := marshalProfilesDocument(Spec{
+		ActiveProfile: "careful",
+		Profiles: map[string]Profile{
+			"careful":  {Orchestrator: orchestrator, ControlledEngineering: true},
+			"strict":   {Orchestrator: orchestrator, Workflow: "full-delegation", ControlledEngineering: true},
+			"ordinary": {Orchestrator: orchestrator},
+		},
+	})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+
+	var parsed struct {
+		Workflow map[string]map[string]any `json:"workflow"`
+	}
+	if err := json.Unmarshal(document, &parsed); err != nil {
+		t.Fatalf("unmarshal: %v\n%s", err, document)
+	}
+	want := map[string]map[string]any{
+		"careful": {"orchestratorMode": "organic", "controlledEngineering": true},
+		"strict":  {"orchestratorMode": "full-delegation", "controlledEngineering": true},
+	}
+	if len(parsed.Workflow) != len(want) {
+		t.Fatalf("workflow = %v, want entries only for careful and strict", parsed.Workflow)
+	}
+	for name, entry := range want {
+		got := parsed.Workflow[name]
+		if len(got) != len(entry) {
+			t.Fatalf("workflow[%s] = %v, want %v", name, got, entry)
+		}
+		for key, value := range entry {
+			if got[key] != value {
+				t.Fatalf("workflow[%s][%s] = %v, want %v", name, key, got[key], value)
+			}
+		}
 	}
 }
 

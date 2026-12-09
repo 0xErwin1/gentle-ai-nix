@@ -3122,6 +3122,13 @@ in
                   }
                 ];
               };
+              profiles.careful = {
+                orchestrator = {
+                  provider = "anthropic";
+                  model = "claude-opus";
+                };
+                controlledEngineering = true;
+              };
               models.sdd-verify = {
                 thinking = "high";
                 tier = "standard";
@@ -3151,6 +3158,11 @@ in
       grep -q '"openai/gpt-5.6"' "$profiles" || { echo "the phase assignment was not written" >&2; exit 1; }
       grep -q '"tier": "fast"' "$profiles" || { echo "the phase tier was not written into profiles.json" >&2; exit 1; }
       if grep -q 'gpt-5.6-mini' "$profiles"; then echo "a fallback chain leaked into profiles.json" >&2; exit 1; fi
+      # gentle-pi's ProfileWorkflow is an object per profile name, beside the
+      # profiles; a profile that declares nothing has no entry.
+      workflow="$(${pkgs.jq}/bin/jq -c '.workflow' "$profiles")"
+      test "$workflow" = '{"careful":{"orchestratorMode":"organic","controlledEngineering":true}}' \
+        || { echo "Controlled Engineering was not written as gentle-pi reads it: $workflow" >&2; exit 1; }
 
       fallbacks="$piRoutingRendered/tree/.pi/gentle-ai/profile-fallbacks.json"
       test -f "$fallbacks" || { echo "profile-fallbacks.json was not rendered" >&2; exit 1; }

@@ -468,6 +468,19 @@ let
           document exactly as it was.
         '';
       };
+      controlledEngineering = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Turn on gentle-pi's Controlled Engineering for this profile: authoring
+          rules against machinery nobody asked for, plus its writer and
+          verifier reminders.
+
+          Only Pi carries this, beside `workflow` in gentle-pi's own profile
+          store. `false` writes nothing, so leaving it off keeps the rendered
+          document exactly as it was; on its own it keeps the `organic` mode.
+        '';
+      };
       defaultEffort = mkOption {
         type = types.nullOr types.str;
         default = null;
@@ -1519,7 +1532,8 @@ let
     value:
     profileWith toPiModelAssignment value
     // whenSet "fallbacks" (lib.mapAttrs (_: map toModelAssignment) value.fallbacks)
-    // lib.optionalAttrs (value.workflow == "full-delegation") { workflow = value.workflow; };
+    // lib.optionalAttrs (value.workflow == "full-delegation") { workflow = value.workflow; }
+    // lib.optionalAttrs value.controlledEngineering { controlledEngineering = true; };
 
   # OpenCode is the one client whose `models` carries full provider-qualified
   # assignments rather than a vocabulary it decodes itself; every other client
