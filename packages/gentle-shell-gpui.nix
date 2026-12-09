@@ -22,8 +22,8 @@
   xorg,
   libxkbcommon,
   alsa-lib,
-  version ? "0.1.31",
-  hash ? "sha256-Sm2AW4WrjaZ+gq4p+mBZhq7aqdPQjPdSFN8Mo376rUw=",
+  version ? "0.1.35",
+  hash ? "sha256-Pvlm0dMpFV1CGmrj1R5kNL/lHToCaw3b5KMb2SG2jfc=",
 }:
 
 stdenv.mkDerivation {
@@ -65,7 +65,10 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
 
+    # Both binaries: the window opens a session through `gentle-shell-server`,
+    # which its installers put beside the app and which it looks for there.
     install -Dm755 gentle-shell-gpui $out/bin/gentle-shell-gpui
+    install -Dm755 gentle-shell-server $out/bin/gentle-shell-server
     install -Dm644 gentle-shell-gpui.png \
       $out/share/icons/hicolor/512x512/apps/gentle-shell-gpui.png
     install -Dm644 gentle-shell-gpui.desktop \

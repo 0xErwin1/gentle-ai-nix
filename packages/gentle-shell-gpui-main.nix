@@ -23,26 +23,31 @@
   libxcb,
   libxkbcommon,
   alsa-lib,
+  gst_all_1,
   openssl,
   zlib,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "gentle-shell-gpui";
-  version = "0.1.33-main.a681bdeb";
+  version = "0.1.35-main.65f6c171";
 
   src = fetchgit {
     url = "https://github.com/Gentleman-Programming/gentle-shell-gpui";
-    rev = "a681bdebf0c87d57d001a2d7955094c3d2c45ddd";
-    hash = "sha256-IJndknlt8bdrqNQH3/yB62IPmyd3v6/YMvB2REy61BI=";
+    rev = "65f6c171fc659294364071ab025b5f37f7651eff";
+    hash = "sha256-Yl4owQKEdF37H98s1nmuMpyYUwoSm9JWg1xZR/yz1E8=";
   };
 
   # Upstream's own lockfile, used as committed: `--locked` is what its release
   # script builds with, so the dependency set is the one it shipped from.
   cargoLock.lockFile = "${finalAttrs.src}/Cargo.lock";
+  # The window and the server it opens sessions through: the app looks for the
+  # server beside itself, so both have to land in `$out/bin`.
   cargoBuildFlags = [
     "-p"
     "gentle-shell-gpui"
+    "-p"
+    "gentle-shell-server"
   ];
 
   # The app's suite drives a window and a WebKitGTK view; it is upstream's CI
@@ -63,6 +68,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     libxcb
     libxkbcommon
     alsa-lib
+    gst_all_1.gstreamer
+    gst_all_1.gst-plugins-base
     openssl
     zlib
   ];
