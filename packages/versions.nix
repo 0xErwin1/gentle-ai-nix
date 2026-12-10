@@ -14,10 +14,10 @@
 # rather than deep inside the renderer with a command-not-found.
 {
   stable = {
-    version = "5.2.0";
+    version = "5.3.0";
     owner = "Gentleman-Programming";
-    rev = "v5.2.0";
-    hash = "sha256-mDoPlUXRbczbXAMR8KhuTYBvjZ67205i8ujCdYEqOLU=";
+    rev = "v5.3.0";
+    hash = "sha256-mYOrBzq9PkomwZqLHrAm5gznWkL8V1HxW6oD8VQKkK4=";
     vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = false;
   };
@@ -29,16 +29,16 @@
   #
   # The version carries the `-main.` prerelease tag Gentle AI uses to classify a
   # build's evidence channel, so a build from here is never mistaken for stable.
-  # At this pin the tip of main is 9 commits past the commit `v5.2.0` tags;
+  # At this pin the tip of main is 1 commit past the commit `v5.3.0` tags;
   # main moves on after a release, which is why the two entries stay separate.
   # Every channel carries the Pi
   # package retirement 3.6.0 lacked, so none installs
   # `@juicesharp/rpiv-ask-user-question`.
   beta = {
-    version = "5.2.0-main.308f3e39";
+    version = "5.3.0-main.aac9afdf";
     owner = "Gentleman-Programming";
-    rev = "308f3e39ef718fa1ea3eb96b9de0e4f9a82310b4";
-    hash = "sha256-P/dG0TJdfNFlYo6l8j5wxMcjGZL57e6D6oTpXKTg0O8=";
+    rev = "aac9afdf52111bafd041d02dab29fb6f9fed44a1";
+    hash = "sha256-6tCo5vgNIqc1VqmjOd4u+N14dmbJh29mSD3M0Ed9xBg=";
     vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = false;
   };
@@ -71,10 +71,10 @@
   # `providers.<name>.package` exists for, and why an OpenCode configuration
   # without it fails to render from this generation on.
   contract = {
-    version = "5.2.0-main.69f489870-declarative-config";
+    version = "5.3.0-main.fa307eb7d-declarative-config";
     owner = "0xErwin1";
-    rev = "69f489870bd711db407e2da8220adf708ef441b5";
-    hash = "sha256-wtuFAVZeyd6SAMbjRmujjju8IItdH9GecTHAh4J1oTE=";
+    rev = "fa307eb7d7651aea3360fb9fdb3e0d0a68aa24c4";
+    hash = "sha256-Q6DlydAyEAxghv1EGZeAFUytvl/nKnjO3v5ZU/GEXmY=";
     vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = true;
   };

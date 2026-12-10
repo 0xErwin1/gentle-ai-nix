@@ -30,9 +30,9 @@
   # carries the same `gentle-engram@0.8.0` plugin the release ships, so the two
   # channels differ in provenance, not in the plugin they install.
   main = {
-    version = "3.7.2-main.11521f4";
-    rev = "11521f4f3776db6d94dc17c11731bad35b71c7bc";
-    hash = "sha256-uofw1jgPnflID2I3mJl94e/4ukJzDVgQ33MgA+XxmmU=";
-    vendorHash = "sha256-uNoFAUJfu3SFU9OqT1AJvHKKN6t6oPo6nC6GEbYhYJs=";
+    version = "3.7.2-main.2b5772c";
+    rev = "2b5772c73db00d5c6292fdbf69a76c48af7a9214";
+    hash = "sha256-aT0qAARWVAr2uQnR/6TEbZeEURJz+zxO+wIUpyr06xg=";
+    vendorHash = "sha256-m1KLwsk1Ox+6cbvTxL1eqDaJe3obV/tWT7pEYv62B/4=";
   };
 }
