@@ -30,12 +30,12 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "gentle-shell-gpui";
-  version = "0.1.36-main.74f7c330";
+  version = "0.1.36-main.56bb4388";
 
   src = fetchgit {
     url = "https://github.com/Gentleman-Programming/gentle-shell-gpui";
-    rev = "74f7c3300ea6ac8e52d2378a8eebcb5f86f171bb";
-    hash = "sha256-Bvd5XAGVWF8+RtmFDQqnK2RShDhlkRpz/rVk4xvAPxY=";
+    rev = "56bb4388e2ae85ddf2f7ce7dc685df9856b9db61";
+    hash = "sha256-dEgnFjS/dgeZsOxGIz7v686eNQCLivydtPxwf5Y+KNc=";
   };
 
   # Upstream's own lockfile, used as committed: `--locked` is what its release

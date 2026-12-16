@@ -8,7 +8,7 @@
 let
   lib = pkgs.lib;
   module = self.homeManagerModules.default;
-  gentleShellMainSource = "git:github.com/Gentleman-Programming/gentle-shell@ebf0a6846731636b88ff8953bf373bf3b0726e8d";
+  gentleShellMainSource = "git:github.com/Gentleman-Programming/gentle-shell@e9b304e3dd72331020583d15b1714a5d15f342e7";
 
   evaluate =
     extraModules:
@@ -541,7 +541,7 @@ in
         done
 
         for want in \
-          "pi install git:github.com/Gentleman-Programming/gentle-shell@ebf0a6846731636b88ff8953bf373bf3b0726e8d" \
+          "pi install git:github.com/Gentleman-Programming/gentle-shell@e9b304e3dd72331020583d15b1714a5d15f342e7" \
           "pi install ${gentleEngramPiPath}"
         do
           grep -qxF "$want" overridden.commands || {

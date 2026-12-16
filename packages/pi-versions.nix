@@ -162,7 +162,7 @@ in
   # Gentle AI's own: a pin is how a flake expresses a branch, and refreshing
   # it is what letting Pi install the tip of main again would have done.
   #
-  # This revision is the tip of gentle-shell's `main`, 38 commits past the
+  # This revision is the tip of gentle-shell's `main`, 59 commits past the
   # commit the `v5.3.0` tag peels to; `package.json` there reads `5.3.0`,
   # the release `stable` above names on npm. The `-main.` prerelease label keeps a build
   # from here from being mistaken for that published release.
@@ -172,9 +172,9 @@ in
   # selecting the separately pinned beta channel does not change the plugin's
   # installer target.
   main = {
-    version = "5.3.0-main.ebf0a684";
-    rev = "ebf0a6846731636b88ff8953bf373bf3b0726e8d";
-    archiveHash = "sha256-s9zgtCROp9sR2iI/ezvLawLK7G3baSm4xXe81NRu0UU=";
+    version = "5.3.0-main.e9b304e3";
+    rev = "e9b304e3dd72331020583d15b1714a5d15f342e7";
+    archiveHash = "sha256-zL2Xzh3rIeIGRYvG4YF3CSd57xWAVd6k+uq90aQv290=";
     pnpmDepsHash = "sha256-JQ54t4DfAsJCHubhchhceVZQlCHmcfUrI/BfIsIRBmI=";
     gentleAi = gentleAi_5_3_0;
   };
