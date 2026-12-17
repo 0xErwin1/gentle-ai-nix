@@ -22,10 +22,10 @@
 # Refresh main with:
 #   git ls-remote https://github.com/Gentleman-Programming/gentle-shell main
 #
-# `stable` is npm's `gentle-pi@5.3.0`, which needs Node >= 22.19 and Pi >= 1.2.0.
+# `stable` is npm's `gentle-pi@5.4.0`, which needs Node >= 22.19 and Pi >= 1.2.0.
 # Pinning the npm source makes a switch
 # converge on the release this flake tested, rather than whatever `latest`
-# resolves to when Pi runs its installer. `rev` is the commit the `v5.3.0`
+# resolves to when Pi runs its installer. `rev` is the commit the `v5.4.0`
 # tag peels to, which is where the launcher build comes from.
 #
 # `gentleAi` is the Gentle AI runtime the launcher build carries in its package
@@ -42,6 +42,32 @@
 let
   # Both channels pin the same installer version, so they share one table; a
   # channel whose revision moves `INSTALLER_VERSION` gets its own.
+
+  gentleAi_5_3_1 = {
+    version = "5.3.1";
+    assets = {
+      x86_64-linux = {
+        asset = "gentle-ai_5.3.1_linux_amd64.tar.gz";
+        assetSha256 = "b4d412669a9f25526ee0233970b1a3633c0d22591ab6652612e29fa50a3c7aba";
+        binarySha256 = "9e0116468273c5ca958b8b54b2194dd0e9ceaf0953c8db772242c53b93ff6a22";
+      };
+      aarch64-linux = {
+        asset = "gentle-ai_5.3.1_linux_arm64.tar.gz";
+        assetSha256 = "3199f51c58396e1b8ecb2886730d6747abaa9346b56bc7021331bafc6018c2d2";
+        binarySha256 = "999eb941f08b2ee5e5de1fa7be4981bc3e12699914cae47e3756dfb77e2bbcda";
+      };
+      x86_64-darwin = {
+        asset = "gentle-ai_5.3.1_darwin_amd64.tar.gz";
+        assetSha256 = "5999a90382a088177bec0add4141db71f324ad49fe477357728a949def041571";
+        binarySha256 = "93e3cd83ad04f9b9dce780fad40a51c190c06ed0c38d8a96dd4a8b7de8cdaa6f";
+      };
+      aarch64-darwin = {
+        asset = "gentle-ai_5.3.1_darwin_arm64.tar.gz";
+        assetSha256 = "6adf1b7fe8c077cd080581b42272e987effe63644e258c1057482c8912b7f49c";
+        binarySha256 = "b82e0cf446d36df49494c9b850dfc6bff0be8a2ddd093d49b597a6badd445beb";
+      };
+    };
+  };
 
   gentleAi_5_3_0 = {
     version = "5.3.0";
@@ -149,33 +175,33 @@ let
 in
 {
   stable = {
-    source = "npm:gentle-pi@5.3.0";
+    source = "npm:gentle-pi@5.4.0";
 
-    version = "5.3.0";
-    rev = "60adce7084e6226b548570e258f5ed75db3668f6";
-    archiveHash = "sha256-UZRxTNfIfm5Y4wYuI9SyineYHiUGLLtPvUAGj4XXoSs=";
+    version = "5.4.0";
+    rev = "667f5b0329c9ccff41d95376a6b66651aca99730";
+    archiveHash = "sha256-IqvNM11DqLK9nXJoc3KDepjjFToJYd/TN7AoZJ43dG8=";
     pnpmDepsHash = "sha256-JQ54t4DfAsJCHubhchhceVZQlCHmcfUrI/BfIsIRBmI=";
-    gentleAi = gentleAi_5_3_0;
+    gentleAi = gentleAi_5_3_1;
   };
 
   # Tracks gentle-shell's main the same way versions.nix's beta channel tracks
   # Gentle AI's own: a pin is how a flake expresses a branch, and refreshing
   # it is what letting Pi install the tip of main again would have done.
   #
-  # This revision is the tip of gentle-shell's `main`, 59 commits past the
-  # commit the `v5.3.0` tag peels to; `package.json` there reads `5.3.0`,
+  # This revision is the tip of gentle-shell's `main`, 1 commit past the
+  # commit the `v5.4.0` tag peels to; `package.json` there reads `5.4.0`,
   # the release `stable` above names on npm. The `-main.` prerelease label keeps a build
   # from here from being mistaken for that published release.
   #
-  # The plugin installs Gentle AI v5.3.0 through `INSTALLER_VERSION` in
+  # The plugin installs Gentle AI v5.3.1 through `INSTALLER_VERSION` in
   # `scripts/gentle-ai-installer.mjs`. That matches this flake's stable channel;
   # selecting the separately pinned beta channel does not change the plugin's
   # installer target.
   main = {
-    version = "5.3.0-main.e9b304e3";
-    rev = "e9b304e3dd72331020583d15b1714a5d15f342e7";
-    archiveHash = "sha256-zL2Xzh3rIeIGRYvG4YF3CSd57xWAVd6k+uq90aQv290=";
+    version = "5.4.0-main.e0a16608";
+    rev = "e0a1660821b555dbcb7bb03df38354e3e11dc8d3";
+    archiveHash = "sha256-MjayR9YNAkpNBB2GnumOzImYEAzNwj3hjw0eVVwXkr8=";
     pnpmDepsHash = "sha256-JQ54t4DfAsJCHubhchhceVZQlCHmcfUrI/BfIsIRBmI=";
-    gentleAi = gentleAi_5_3_0;
+    gentleAi = gentleAi_5_3_1;
   };
 }

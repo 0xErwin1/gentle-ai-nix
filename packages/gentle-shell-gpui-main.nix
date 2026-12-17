@@ -10,7 +10,8 @@
 # The commit is one that passed upstream's CI; `main` itself is not a pin.
 {
   lib,
-  rustPlatform,
+  makeRustPlatform,
+  rustPackages_1_100,
   fetchgit,
   pkg-config,
   wrapGAppsHook3,
@@ -28,14 +29,24 @@
   zlib,
 }:
 
+# The pinned revision's Cargo.toml declares `rust-version = "1.100"`, which
+# the flake's default rustPlatform (the locked nixpkgs' rustc 1.99) does not
+# satisfy, so this channel builds with that same locked nixpkgs' 1.100
+# toolchain instead of waiting for the default to catch up.
+let
+  rustPlatform = makeRustPlatform {
+    rustc = rustPackages_1_100.rustc;
+    cargo = rustPackages_1_100.cargo;
+  };
+in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "gentle-shell-gpui";
-  version = "0.1.36-main.56bb4388";
+  version = "0.1.36-main.cc4e4317";
 
   src = fetchgit {
     url = "https://github.com/Gentleman-Programming/gentle-shell-gpui";
-    rev = "56bb4388e2ae85ddf2f7ce7dc685df9856b9db61";
-    hash = "sha256-dEgnFjS/dgeZsOxGIz7v686eNQCLivydtPxwf5Y+KNc=";
+    rev = "cc4e4317669fead5ebf16390b91060cb590aec59";
+    hash = "sha256-eWOo5k/0x5+RhinlIwcM0jTJHgsxqWvaRlvNfcL9H24=";
   };
 
   # Upstream's own lockfile, used as committed: `--locked` is what its release
