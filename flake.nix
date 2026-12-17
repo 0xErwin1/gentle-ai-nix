@@ -33,6 +33,7 @@
           releases = import ./packages/versions.nix;
           engramReleases = import ./packages/engram-versions.nix;
           codegraphReleases = import ./packages/codegraph-versions.nix;
+          gentleDotReleases = import ./packages/gentle-dot-versions.nix;
           gentleAiFor = release: pkgs.callPackage ./packages/gentle-ai.nix { inherit release; };
           engramFor = release: pkgs.callPackage ./packages/engram.nix { inherit release; };
 
@@ -48,6 +49,9 @@
               inherit release;
               pi = pi-coding-agent;
             };
+          gentleDotDaemon = pkgs.callPackage ./packages/gentle-dot-daemon.nix {
+            release = gentleDotReleases.main;
+          };
         in
         {
           inherit
@@ -96,6 +100,22 @@
           # Gentle Shell Desktop compiled from its default branch, for anyone who
           # wants the tip before a release carries it. x86_64-linux only.
           gentle-shell-gpui-main = pkgs.callPackage ./packages/gentle-shell-gpui-main.nix { };
+
+          # Gentle Dot's daemon: the Node process that supervises a Gentle Shell
+          # engine (`--mode rpc`) and serves the assistant's web UI, packaged from
+          # the pinned main revision (packages/gentle-dot-versions.nix).
+          # x86_64-linux only: the gentle-ai runtime asset the pin carries is
+          # x86_64-linux.
+          gentle-dot-daemon = gentleDotDaemon;
+
+          # Gentle Dot's Tauri desktop app: the rose, the panel, the shortcut and
+          # the tray, started on the daemon package above through upstream's
+          # external-daemon variables. x86_64-linux only (its sherpa-onnx voice
+          # libraries are pinned for x86_64-linux).
+          gentle-dot-desktop = pkgs.callPackage ./packages/gentle-dot-desktop.nix {
+            release = gentleDotReleases.main;
+            daemon = gentleDotDaemon;
+          };
 
           # Reference documentation for every option this module declares.
           # Regenerate the committed copy with:
