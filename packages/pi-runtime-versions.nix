@@ -5,7 +5,7 @@
 # its pnpm lockfile pins. Up to gentle-shell 4.4.0 that was 1.2.0, which
 # delivers `session_start` to extensions loaded after gentle-pi seconds late,
 # so the launcher is pointed at this Pi instead, through GENTLE_SHELL_PI.
-# gentle-shell's own lockfile still pins 1.8.0 while this flake builds 1.10.0, so
+# gentle-shell's own lockfile still pins 1.8.0 while this flake builds 1.11.0, so
 # the launcher runs the newer runtime this flake ships rather than its peer --
 # the runtime is resolved by the launcher rather than by the package's peer, and
 # the launcher check proves it resolves and reports this exact version.
@@ -20,8 +20,8 @@
 # then build `.#pi-coding-agent` with `npmDepsHash = lib.fakeHash` and take
 # the hash the mismatch reports.
 {
-  version = "1.10.0";
-  url = "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-1.10.0.tgz";
-  hash = "sha256-qLbw4FqjDYagEVH66hpVcbiUeD+0wq78GBAFoRnyp/Q=";
-  npmDepsHash = "sha256-saTY6pG0JUPIf3bkublZuwjQxLw11TRoRQiPMuDtNtE=";
+  version = "1.11.0";
+  url = "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-1.11.0.tgz";
+  hash = "sha256-qNamhK9MZ0Ta/BKnKljoWqGIU09U3uTbA6J346niY44=";
+  npmDepsHash = "sha256-Wb0jWCkl+zmxUgVQykCq9wUUeiZamLCHnyaNsKpBQvw=";
 }
