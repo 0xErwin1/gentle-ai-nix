@@ -7,13 +7,13 @@
 #   nix-prefetch-url --unpack https://github.com/Gentleman-Programming/engram/archive/<ref>.tar.gz
 #   nix hash convert --hash-algo sha256 --to sri <hash>
 {
-  # The newest tagged release. Its Pi plugin is `gentle-engram@0.9.0`,
+  # The newest tagged release. Its Pi plugin is `gentle-engram@0.10.0`,
   # read from the release's own `plugin/pi/package.json`, not from npm's
   # `latest`: the plugin's own tags can run ahead of the core release.
   stable = {
-    version = "3.8.0";
-    rev = "v3.8.0";
-    hash = "sha256-Zr/5NEMMXgpwVTosjTBnyyEoa61tn8JAj4BJc5x9dHY=";
+    version = "3.9.0";
+    rev = "v3.9.0";
+    hash = "sha256-f08asWbGdlOtO9VxxOd/b+MqBnGjv44zGLxG1HbqdxQ=";
     vendorHash = "sha256-nWYwLLVns/KDBxvklj7YCHOBKLNAc7LvDHq4blkKA7g=";
   };
 
@@ -25,13 +25,14 @@
   # the plugin is built from the same source and linked into the rendered tree.
   #
   # The version carries the `-main.` prerelease tag so a build from here is
-  # never mistaken for a release. This revision is 4 commits past the commit
-  # the `v3.8.0` tag points at; no newer tag has been cut since, and the
-  # plugin at this pin still reads the release's `gentle-engram@0.9.0`.
+  # never mistaken for a release. This revision is the commit the `v3.9.0`
+  # tag points at -- the branch tip and the newest release are the same
+  # commit this round -- and the plugin at this pin reads the release's
+  # `gentle-engram@0.10.0`.
   main = {
-    version = "3.8.0-main.26860dc1";
-    rev = "26860dc12285c8fa4d7e2a6e51738c59bff94010";
-    hash = "sha256-yRkh2uIqPgkw9GKi+mIfE+S8WxkLC1Jnw1SCmszEhHs=";
+    version = "3.9.0-main.fa4ed0b3";
+    rev = "fa4ed0b318abaa13d8002f292297a6e31da1d6ed";
+    hash = "sha256-f08asWbGdlOtO9VxxOd/b+MqBnGjv44zGLxG1HbqdxQ=";
     vendorHash = "sha256-nWYwLLVns/KDBxvklj7YCHOBKLNAc7LvDHq4blkKA7g=";
   };
 }
