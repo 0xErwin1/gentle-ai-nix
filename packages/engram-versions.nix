@@ -25,14 +25,13 @@
   # the plugin is built from the same source and linked into the rendered tree.
   #
   # The version carries the `-main.` prerelease tag so a build from here is
-  # never mistaken for a release. This revision is the commit the `v3.9.0`
-  # tag points at -- the branch tip and the newest release are the same
-  # commit this round -- and the plugin at this pin reads the release's
-  # `gentle-engram@0.10.0`.
+  # never mistaken for a release. This revision is 2 commits past the commit
+  # the `v3.9.0` tag points at, and the plugin at this pin still reads that
+  # release's `gentle-engram@0.10.0`.
   main = {
-    version = "3.9.0-main.fa4ed0b3";
-    rev = "fa4ed0b318abaa13d8002f292297a6e31da1d6ed";
-    hash = "sha256-f08asWbGdlOtO9VxxOd/b+MqBnGjv44zGLxG1HbqdxQ=";
+    version = "3.9.0-main.1d0a41d6";
+    rev = "1d0a41d66a0c74658fb677c8064f1891cb1d7e12";
+    hash = "sha256-Xx3/BZoglsD1njM0aPH68slRtAd85dZ9Uu9u1S136Ug=";
     vendorHash = "sha256-nWYwLLVns/KDBxvklj7YCHOBKLNAc7LvDHq4blkKA7g=";
   };
 }
