@@ -4589,3 +4589,162 @@ in
       touch "$out"
     '';
 }
+
+# The server ships only inside upstream's `x86_64-linux` desktop release, so
+# the check that renders its unit exists only there: `nix flake check`
+# evaluates every system's checks, and nixpkgs refuses to evaluate the
+# package on any other host platform before the unit could mean anything.
+# The module option itself carries the same limit in its description.
+// lib.optionalAttrs (system == "x86_64-linux") {
+  # `desktop.server.enable` renders a systemd user unit, not a document entry:
+  # this proves the rendered unit file carries what the options declared -- the
+  # store-path `run` command with upstream's flag spellings, the PATH carrying
+  # the flake's `gentle-shell` launcher (the server's sessions are its
+  # children), the state-dir log both streams append to, upstream's restart
+  # policy -- and that the unit is wanted at boot the way upstream's own
+  # `install` wires it, with the state directory the log needs created at
+  # activation. The configuration names no provider but opencode and no
+  # `desktop.enable`, which is the point: the server is declarable on its own,
+  # without the window. `allowIdentified` without `tailnet.enable` is refused
+  # at eval, the same refusal the server itself makes at startup.
+  desktopServerServiceIsRendered =
+    let
+      configuration = evaluate [
+        {
+          programs.gentle-ai = {
+            enable = true;
+            providers.opencode.enable = true;
+            desktop.server = {
+              enable = true;
+              tailnet = {
+                enable = true;
+                allowIdentified = true;
+              };
+              web = {
+                enable = true;
+                local = true;
+              };
+              extraArgs = [ "--tailnet" ];
+            };
+          };
+        }
+      ];
+      unit = configuration.config.xdg.configFile."systemd/user/gentle-shell-server.service".source;
+      wants =
+        configuration.config.xdg.configFile."systemd/user/default.target.wants/gentle-shell-server.service".source;
+      server = configuration.config.programs.gentle-ai.desktop.server.package;
+      # The module's default launcher build for the stable channel is the
+      # flake's own `gentle-shell` package, which is what the unit's PATH
+      # carries first and what enabling the server installs.
+      launcher = self.packages.${system}.gentle-shell;
+      profilePackages = configuration.config.home.packages;
+      activation = configuration.config.home.activationPackage;
+    in
+    assert lib.any (package: package == server) profilePackages;
+    assert lib.any (package: package == launcher) profilePackages;
+    # Home Manager turns WantedBy into a `default.target.wants` link to the
+    # same rendered unit file, not a second copy.
+    assert wants == unit;
+    pkgs.runCommandLocal "gentle-ai-check-desktop-server-service"
+      {
+        inherit
+          unit
+          server
+          launcher
+          activation
+          ;
+      }
+      ''
+        set -euo pipefail
+
+        grep -qxF "ExecStart=${server}/bin/gentle-shell-server run --tailnet=47471 --tailnet-allow-identified --web=47472 --web-local --tailnet" "$unit" || {
+          echo "the rendered unit does not run the server with the declared flags:" >&2
+          cat "$unit" >&2
+          exit 1
+        }
+        grep -qxF "Environment=PATH=${launcher}/bin:/home/test-user/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin" "$unit" || {
+          echo "the rendered unit does not carry the packaged gentle-shell on PATH:" >&2
+          cat "$unit" >&2
+          exit 1
+        }
+        grep -qxF "Environment=XDG_STATE_HOME=/home/test-user/.local/state" "$unit" || {
+          echo "the rendered unit does not carry the declared state home:" >&2
+          cat "$unit" >&2
+          exit 1
+        }
+        for stream in StandardOutput StandardError; do
+          grep -qxF "$stream=append:/home/test-user/.local/state/gentle-shell-server/server.log" "$unit" || {
+            echo "the rendered unit does not append $stream to the state-dir log:" >&2
+            cat "$unit" >&2
+            exit 1
+          }
+        done
+        grep -qxF "Restart=on-failure" "$unit" || {
+          echo "the rendered unit does not restart on failure:" >&2
+          cat "$unit" >&2
+          exit 1
+        }
+        grep -qxF "RestartSec=5" "$unit" || {
+          echo "the rendered unit does not wait between restarts:" >&2
+          cat "$unit" >&2
+          exit 1
+        }
+        grep -qxF "WantedBy=default.target" "$unit" || {
+          echo "the rendered unit is not wanted at boot:" >&2
+          cat "$unit" >&2
+          exit 1
+        }
+
+        # systemd never creates the parent of an `append:` path, so the
+        # activation script is what puts the state directory there before the
+        # unit first starts.
+        grep -qF 'install -d -m 700 /home/test-user/.local/state/gentle-shell-server' "$activation/activate" || {
+          echo "the activation script does not create the server's state directory:" >&2
+          exit 1
+        }
+
+        ${lib.optionalString
+          (
+            !(rejected [
+              {
+                programs.gentle-ai = {
+                  enable = true;
+                  providers.opencode.enable = true;
+                  desktop.server = {
+                    enable = true;
+                    tailnet.allowIdentified = true;
+                  };
+                };
+              }
+            ])
+          )
+          ''
+            echo "allowIdentified without tailnet.enable was accepted at eval" >&2
+            exit 1
+          ''
+        }
+
+        # The same forced-piEnabled path the server takes, for the desktop that
+        # took it first: neither may crash on the missing `pi` key a
+        # provider-less configuration leaves behind.
+        ${lib.optionalString
+          (
+            !(accepted [
+              {
+                programs.gentle-ai = {
+                  enable = true;
+                  providers.opencode.enable = true;
+                  desktop.enable = true;
+                };
+              }
+            ])
+          )
+          ''
+            echo "a desktop-only configuration no longer evaluates" >&2
+            exit 1
+          ''
+        }
+
+        touch "$out"
+      '';
+}

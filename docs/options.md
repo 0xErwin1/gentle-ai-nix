@@ -787,6 +787,260 @@ null
 
 
 
+## programs\.gentle-ai\.desktop\.server\.enable
+
+
+
+Whether to run ` gentle-shell-server ` as a systemd user service: the
+headless sibling of ` desktop.enable `, serving agent sessions to any
+Gentle Shell client over its own socket without opening a window\.
+
+` desktop.enable ` is not required and nothing about the window is
+implied: the server binary ships inside the same upstream archive as
+the desktop, and this option runs it alone\. The unit is rendered from
+` desktop.server.package ` and the structured flags below, in the shape
+upstream’s own ` gentle-shell-server install ` writes: the PATH a user
+unit starts without, ` run ` in the foreground, both output streams
+appended to a log in the state folder, restart on failure, wanted at
+boot\.
+
+Everything stays under the account, because it is a user unit over
+the user’s own XDG paths: state in
+` ~/.local/state/gentle-shell-server ` (following ` xdg.stateHome `),
+nothing running as root\. Enabling it also installs the ` gentle-shell `
+launcher, because every session the server runs is one
+` gentle-shell --mode rpc ` child found on the PATH the unit carries\.
+
+Use it from a NixOS host or deploy-rs the same way as from standalone
+Home Manager: import this module under ` home-manager.users.<name> ` and
+the unit, PATH and state land under that user unchanged, which is why
+this flake ships no NixOS module for it – a wrapper could only
+re-expose the same per-user options with nothing system-level to add\.
+To keep the server running while the user is logged out, enable linger
+on the host (` loginctl enable-linger <name> `)\.
+
+Only ` x86_64-linux ` has a build to run: upstream publishes the server
+inside its ` gentle-shell-gpui ` release and nothing else carries the
+binary\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+## programs\.gentle-ai\.desktop\.server\.package
+
+
+
+The build whose ` bin/gentle-shell-server ` the service runs, taken from
+this flake’s ` gentle-shell-gpui ` attribute: the server ships inside the
+desktop’s release archive, so the two share one package\. Null installs
+nothing and renders no unit, the same escape ` desktop.package ` has\.
+
+The package also lands in the profile when enabled, so the client side
+of the server – ` gentle-shell-server status `, ` list `, ` rpc <id> `, and
+` ssh HOST gentle-shell-server stdio `, which is how Gentle Shell Desktop
+on another machine joins it – is on PATH\.
+
+
+
+*Type:*
+null or package
+
+
+
+*Default:*
+
+```nix
+"the packaged upstream release, built from this flake"
+```
+
+
+
+## programs\.gentle-ai\.desktop\.server\.extraArgs
+
+
+
+Further arguments for ` gentle-shell-server run `, appended verbatim
+after the structured ones – the escape hatch for a flag newer than
+this module’s options\. The server refuses an unknown option at
+startup, and a wrong one crash-loops under ` Restart=on-failure `, so
+only a flag the server actually takes belongs here\. An argument
+containing spaces must carry the quoting systemd’s ` ExecStart ` expects,
+because the whole command line is one unit line\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+
+
+*Example:*
+
+```nix
+[ "--tailnet" ]
+```
+
+
+
+## programs\.gentle-ai\.desktop\.server\.tailnet\.enable
+
+
+
+Whether the server also listens on this machine’s Tailscale addresses
+(` --tailnet `), so Gentle Shell Desktop on another tailnet machine
+reaches it as ` tailscale://host `\. Only the Tailscale user who owns this
+machine gets in; on a tagged machine, ` allowIdentified ` is needed for
+anyone at all\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+## programs\.gentle-ai\.desktop\.server\.tailnet\.allowIdentified
+
+
+
+Let in anyone Tailscale identifies (` --tailnet-allow-identified `),
+needed on a Tailscale-tagged machine; the tailnet’s own access rules
+still decide who reaches the port\. Refused at eval unless
+` tailnet.enable ` is on, mirroring upstream’s own refusal\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+## programs\.gentle-ai\.desktop\.server\.tailnet\.port
+
+
+
+The port the tailnet listener binds, attached to ` --tailnet ` in the
+unit the way upstream’s own ` install ` writes it\. Upstream’s default is
+47471\.
+
+
+
+*Type:*
+16 bit unsigned integer; between 0 and 65535 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+47471
+```
+
+
+
+## programs\.gentle-ai\.desktop\.server\.web\.enable
+
+
+
+Serve phone access on loopback (` --web `) while this machine is the
+tailnet host, to put behind ` tailscale serve `: the secret path that
+command prints is what the phone opens\. Only this machine’s owner in
+Tailscale gets in\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+## programs\.gentle-ai\.desktop\.server\.web\.local
+
+
+
+Also serve requests that do not come through ` tailscale serve `
+(` --web-local `), for testing on this machine itself\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+## programs\.gentle-ai\.desktop\.server\.web\.port
+
+
+
+The port phone access is served on\. Upstream’s default is 47472\.
+
+
+
+*Type:*
+16 bit unsigned integer; between 0 and 65535 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+47472
+```
+
+
+
 ## programs\.gentle-ai\.desktop\.setup\.diagramRenderer\.enable
 
 
@@ -2628,8 +2882,6 @@ string
 
 ## programs\.gentle-ai\.providers\.\<name>\.profiles\.\<name>\.orchestrator\.provider
 
-
-
 Model provider id\.
 
 
@@ -2866,6 +3118,8 @@ attribute set of string
 
 
 ## programs\.gentle-ai\.providers\.\<name>\.provisionPackages
+
+
 
 Run the package installation this client’s harness needs, using the
 client’s own tool, during activation\.

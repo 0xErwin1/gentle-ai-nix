@@ -133,7 +133,61 @@ let
   desktopInstalled = cfg.desktop.enable && cfg.desktop.package != null;
   diagramRendererProvided = desktopInstalled && cfg.desktop.setup.diagramRenderer.enable;
 
-  piEnabled = (enabledProviders ? pi) || desktopWantsGentleShell;
+  # The server drives the same `gentle-shell` (and the same Pi) without any
+  # window: every session it runs is one `gentle-shell --mode rpc` child found
+  # on the PATH its unit carries, so a server without the launcher underneath
+  # is a listener with nothing to run. Declared on its own -- `desktop.enable`
+  # is not required, and nothing about the window is implied -- forcing the
+  # launcher and Pi on is what keeps it from being one, the same way the
+  # desktop's `desktopWantsGentleShell` above does.
+  serverInstalled = cfg.desktop.server.enable && cfg.desktop.server.package != null;
+  serverWantsGentleShell = serverInstalled;
+
+  # The server's state folder is the one the server itself resolves from
+  # XDG_STATE_HOME (crates/server/src/paths.rs): the same variable Home
+  # Manager exports for every session, so the CLI the operator runs and the
+  # service agree on one socket even when `xdg.stateHome` is customized. The
+  # unit carries the variable for that reason; this is the path both sides
+  # then resolve to.
+  serverStateDir = "${config.xdg.stateHome}/gentle-shell-server";
+
+  # Both output streams append here, the way upstream's own unit writes them
+  # (crates/server/src/service.rs, `unit_text`); `start` backgrounds the
+  # server with the same file. systemd never creates the parent of an
+  # `append:` path, so the activation step below creates the state directory
+  # before the unit that appends to it can first start.
+  serverLog = "${serverStateDir}/server.log";
+
+  # A systemd user unit starts without the login shell's PATH, so the unit
+  # carries its own, the way upstream's `install` writes the folders it found
+  # `gentle-shell` and its Node in: the flake's launcher first, because the
+  # server's sessions are its children and it wraps its own Node and carries
+  # its own Pi, so nothing else is needed to run one; then the home profile,
+  # which is everything this machine declared -- the login PATH a Nix machine
+  # has; the NixOS system profile, for the hosts that have one; and the FHS
+  # pair, for a standalone Home Manager on another distribution. The server
+  # binary itself runs by absolute path and needs none of this.
+  serverUnitPath = lib.concatStringsSep ":" [
+    "${selectedLauncherPackage}/bin"
+    "${config.home.profileDirectory}/bin"
+    "/run/current-system/sw/bin"
+    "/usr/bin"
+    "/bin"
+  ];
+
+  # The flags `gentle-shell-server run` takes, in the spelling upstream's own
+  # `install` writes them (crates/server/src/host.rs, `Options::args`): a
+  # port attached to its flag rather than the flag alone, so the unit states
+  # what it starts, and the free-form entries last. Unknown flags are refused
+  # by the server itself at startup.
+  serverArgs =
+    lib.optional cfg.desktop.server.tailnet.enable "--tailnet=${toString cfg.desktop.server.tailnet.port}"
+    ++ lib.optional cfg.desktop.server.tailnet.allowIdentified "--tailnet-allow-identified"
+    ++ lib.optional cfg.desktop.server.web.enable "--web=${toString cfg.desktop.server.web.port}"
+    ++ lib.optional cfg.desktop.server.web.local "--web-local"
+    ++ cfg.desktop.server.extraArgs;
+
+  piEnabled = (enabledProviders ? pi) || desktopWantsGentleShell || serverWantsGentleShell;
 
   # Only Pi reads `packages`; a non-pi provider setting it is named here so
   # the assertion below can point at exactly the providers at fault.
@@ -296,7 +350,7 @@ let
   launcherGentlePiPath = "${selectedLauncherPackage}/lib/gentle-shell";
 
   gentlePiSelectedSource =
-    if (cfg.providers.pi.launcher.enable || desktopWantsGentleShell) then
+    if (cfg.providers.pi.launcher.enable || desktopWantsGentleShell || serverWantsGentleShell) then
       launcherGentlePiPath
     else
       gentlePiSource selectedGentlePiRelease;
@@ -2411,7 +2465,14 @@ let
     lib.filterAttrs (_: provider: provider.provisionPackages) enabledProviders
   );
 
-  piProvisionsPackages = piEnabled && enabledProviders.pi.provisionPackages;
+  # The retire/migrate steps companion Pi's own provisioning, which only an
+  # enabled pi provider can ask for: `piEnabled` is also forced on by the
+  # desktop and the server (both drive `gentle-shell` sessions without the
+  # provider being enabled), and `enabledProviders` holds no `pi` key then,
+  # so the guard is what keeps a desktop-only or server-only machine from
+  # crashing on a provider it never declared.
+  piProvisionsPackages =
+    piEnabled && (enabledProviders ? pi) && enabledProviders.pi.provisionPackages;
 
   # Community tools wire themselves into the clients through their own CLI. That
   # call is local and idempotent, unlike a client's package installation, so it
@@ -2683,9 +2744,15 @@ let
     # `gentle-shell` on PATH, and leaving it at its default puts nothing
     # there -- the launcher is opt-in, and it carries its own Pi.
     ++ lib.optional (
-      cfg.providers.pi.launcher.enable || desktopWantsGentleShell
+      cfg.providers.pi.launcher.enable || desktopWantsGentleShell || serverWantsGentleShell
     ) selectedLauncherPackage
     ++ lib.optional (cfg.desktop.enable && cfg.desktop.package != null) cfg.desktop.package
+    # The server's own package rides the same list, so the client side of it
+    # -- `gentle-shell-server status`, `list`, `rpc <id>`, and `ssh HOST
+    # gentle-shell-server stdio`, which is how Gentle Shell Desktop on another
+    # machine joins it -- is on PATH. The window binary from the same archive
+    # lands beside it and opens nothing unless run.
+    ++ lib.optional serverInstalled cfg.desktop.server.package
   );
 
   enableGroup =
@@ -3066,6 +3133,137 @@ in
         The file belongs to the app, so this seeds it: activation writes it when
         it is missing or unchanged since the last switch, and leaves it alone
         once the app has written it. Nothing here is a symlink into the store.
+      '';
+    };
+
+    desktop.server.enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether to run `gentle-shell-server` as a systemd user service: the
+        headless sibling of `desktop.enable`, serving agent sessions to any
+        Gentle Shell client over its own socket without opening a window.
+
+        `desktop.enable` is not required and nothing about the window is
+        implied: the server binary ships inside the same upstream archive as
+        the desktop, and this option runs it alone. The unit is rendered from
+        `desktop.server.package` and the structured flags below, in the shape
+        upstream's own `gentle-shell-server install` writes: the PATH a user
+        unit starts without, `run` in the foreground, both output streams
+        appended to a log in the state folder, restart on failure, wanted at
+        boot.
+
+        Everything stays under the account, because it is a user unit over
+        the user's own XDG paths: state in
+        `~/.local/state/gentle-shell-server` (following `xdg.stateHome`),
+        nothing running as root. Enabling it also installs the `gentle-shell`
+        launcher, because every session the server runs is one
+        `gentle-shell --mode rpc` child found on the PATH the unit carries.
+
+        Use it from a NixOS host or deploy-rs the same way as from standalone
+        Home Manager: import this module under `home-manager.users.<name>` and
+        the unit, PATH and state land under that user unchanged, which is why
+        this flake ships no NixOS module for it -- a wrapper could only
+        re-expose the same per-user options with nothing system-level to add.
+        To keep the server running while the user is logged out, enable linger
+        on the host (`loginctl enable-linger <name>`).
+
+        Only `x86_64-linux` has a build to run: upstream publishes the server
+        inside its `gentle-shell-gpui` release and nothing else carries the
+        binary.
+      '';
+    };
+
+    desktop.server.package = mkOption {
+      type = types.nullOr types.package;
+      defaultText = "the packaged upstream release, built from this flake";
+      default = pkgs.callPackage ../packages/gentle-shell-gpui.nix { };
+      description = ''
+        The build whose `bin/gentle-shell-server` the service runs, taken from
+        this flake's `gentle-shell-gpui` attribute: the server ships inside the
+        desktop's release archive, so the two share one package. Null installs
+        nothing and renders no unit, the same escape `desktop.package` has.
+
+        The package also lands in the profile when enabled, so the client side
+        of the server -- `gentle-shell-server status`, `list`, `rpc <id>`, and
+        `ssh HOST gentle-shell-server stdio`, which is how Gentle Shell Desktop
+        on another machine joins it -- is on PATH.
+      '';
+    };
+
+    desktop.server.tailnet.enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether the server also listens on this machine's Tailscale addresses
+        (`--tailnet`), so Gentle Shell Desktop on another tailnet machine
+        reaches it as `tailscale://host`. Only the Tailscale user who owns this
+        machine gets in; on a tagged machine, `allowIdentified` is needed for
+        anyone at all.
+      '';
+    };
+
+    desktop.server.tailnet.port = mkOption {
+      type = types.port;
+      default = 47471;
+      description = ''
+        The port the tailnet listener binds, attached to `--tailnet` in the
+        unit the way upstream's own `install` writes it. Upstream's default is
+        47471.
+      '';
+    };
+
+    desktop.server.tailnet.allowIdentified = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Let in anyone Tailscale identifies (`--tailnet-allow-identified`),
+        needed on a Tailscale-tagged machine; the tailnet's own access rules
+        still decide who reaches the port. Refused at eval unless
+        `tailnet.enable` is on, mirroring upstream's own refusal.
+      '';
+    };
+
+    desktop.server.web.enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Serve phone access on loopback (`--web`) while this machine is the
+        tailnet host, to put behind `tailscale serve`: the secret path that
+        command prints is what the phone opens. Only this machine's owner in
+        Tailscale gets in.
+      '';
+    };
+
+    desktop.server.web.port = mkOption {
+      type = types.port;
+      default = 47472;
+      description = ''
+        The port phone access is served on. Upstream's default is 47472.
+      '';
+    };
+
+    desktop.server.web.local = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Also serve requests that do not come through `tailscale serve`
+        (`--web-local`), for testing on this machine itself.
+      '';
+    };
+
+    desktop.server.extraArgs = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = literalExpression ''[ "--tailnet" ]'';
+      description = ''
+        Further arguments for `gentle-shell-server run`, appended verbatim
+        after the structured ones -- the escape hatch for a flag newer than
+        this module's options. The server refuses an unknown option at
+        startup, and a wrong one crash-loops under `Restart=on-failure`, so
+        only a flag the server actually takes belongs here. An argument
+        containing spaces must carry the quoting systemd's `ExecStart` expects,
+        because the whole command line is one unit line.
       '';
     };
 
@@ -3616,6 +3814,15 @@ in
         assertion = !mcpNeeded || mcpUnsupportedAdapters == [ ];
         message = "programs.gentle-ai.mcpServers or a providers.<name>.mcpServers declares MCP servers, but programs.gentle-ai.providers.${lib.concatStringsSep ", " mcpUnsupportedAdapters} expresses no MCP servers; remove the servers or drop that client";
       }
+      {
+        # Upstream refuses the same combination at startup
+        # (`--tailnet-allow-identified needs --tailnet`, crates/server/src/
+        # host.rs), where a unit carrying it would exit and be restarted
+        # every RestartSec forever; refusing it here names the mistake before
+        # a unit that crash-loops exists.
+        assertion = !cfg.desktop.server.tailnet.allowIdentified || cfg.desktop.server.tailnet.enable;
+        message = "programs.gentle-ai.desktop.server.tailnet.allowIdentified is set without tailnet.enable: upstream refuses --tailnet-allow-identified without --tailnet, so the service would crash-loop instead of serving";
+      }
     ];
 
     programs.gentle-ai = {
@@ -3687,6 +3894,41 @@ in
     };
 
     home.packages = packages;
+
+    # The server as a systemd user unit, in the shape upstream's own
+    # `gentle-shell-server install` writes (crates/server/src/service.rs,
+    # `unit_text`) so an operator's muscle memory answers for both, under the
+    # unit name upstream's own `install` uses: the PATH a user unit starts
+    # without, `run` in the foreground, both output streams appended to the
+    # state-dir log, restart on failure, wanted at boot. Home Manager turns
+    # `WantedBy` into the `default.target.wants` symlink itself. Rendering is
+    # inert wherever Home Manager's own systemd support is (it stays off on
+    # macOS, where the server package has no build either).
+    systemd.user.services.gentle-shell-server = lib.mkIf serverInstalled {
+      Unit = {
+        Description = "Gentle Shell server (agent sessions for Gentle Shell Desktop)";
+      };
+
+      Service = {
+        Environment = [
+          "PATH=${serverUnitPath}"
+          "XDG_STATE_HOME=${config.xdg.stateHome}"
+        ];
+        ExecStart = lib.concatStringsSep " " (
+          [
+            "${cfg.desktop.server.package}/bin/gentle-shell-server"
+            "run"
+          ]
+          ++ serverArgs
+        );
+        StandardOutput = "append:${serverLog}";
+        StandardError = "append:${serverLog}";
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
+
+      Install.WantedBy = [ "default.target" ];
+    };
 
     # The rendered tree is laid out relative to the home directory, so it is
     # projected onto the home directory as a whole. Linking it recursively keeps
@@ -3761,6 +4003,20 @@ in
         else
           echo "gentle-ai: $target was changed from the app since the last switch; keeping it" >&2
         fi
+      ''
+    );
+
+    # The unit appends both output streams to the server's log, and systemd
+    # never creates the parent of an `append:` path: without this step the
+    # first start on a fresh machine fails to open the log and retries every
+    # RestartSec until something else makes the folder. A switch always runs
+    # before the unit it rendered starts, so the folder is there first, with
+    # the owner-only mode the server itself creates it with (0700, crates/
+    # server/src/paths.rs). Upstream's own `install` has the same requirement
+    # and no step creating it.
+    home.activation.gentleAiServerStateDir = lib.mkIf serverInstalled (
+      lib.hm.dag.entryBetween [ "reloadSystemd" ] [ "writeBoundary" ] ''
+        run install -d -m 700 ${lib.escapeShellArg serverStateDir}
       ''
     );
 
