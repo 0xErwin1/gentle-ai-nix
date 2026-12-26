@@ -4662,7 +4662,7 @@ in
           cat "$unit" >&2
           exit 1
         }
-        grep -qxF "Environment=PATH=${launcher}/bin:/home/test-user/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin" "$unit" || {
+        grep -qxF "Environment=PATH=${launcher}/bin:/run/wrappers/bin:/home/test-user/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin" "$unit" || {
           echo "the rendered unit does not carry the packaged gentle-shell on PATH:" >&2
           cat "$unit" >&2
           exit 1

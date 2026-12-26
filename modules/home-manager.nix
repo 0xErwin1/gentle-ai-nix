@@ -162,13 +162,16 @@ let
   # carries its own, the way upstream's `install` writes the folders it found
   # `gentle-shell` and its Node in: the flake's launcher first, because the
   # server's sessions are its children and it wraps its own Node and carries
-  # its own Pi, so nothing else is needed to run one; then the home profile,
+  # its own Pi, so nothing else is needed to run one; then the NixOS setuid
+  # wrappers, ahead of the profiles because the `sudo` in the system profile
+  # has no setuid bit and always fails; then the home profile,
   # which is everything this machine declared -- the login PATH a Nix machine
   # has; the NixOS system profile, for the hosts that have one; and the FHS
   # pair, for a standalone Home Manager on another distribution. The server
   # binary itself runs by absolute path and needs none of this.
   serverUnitPath = lib.concatStringsSep ":" [
     "${selectedLauncherPackage}/bin"
+    "/run/wrappers/bin"
     "${config.home.profileDirectory}/bin"
     "/run/current-system/sw/bin"
     "/usr/bin"
