@@ -29,16 +29,16 @@
   #
   # The version carries the `-main.` prerelease tag Gentle AI uses to classify a
   # build's evidence channel, so a build from here is never mistaken for stable.
-  # At this pin the tip of main is 4 commits past the commit `v5.4.0` tags;
+  # At this pin the tip of main is 6 commits past the commit `v5.4.0` tags;
   # main moves on after a release, which is why the two entries stay separate.
   # Every channel carries the Pi
   # package retirement 3.6.0 lacked, so none installs
   # `@juicesharp/rpiv-ask-user-question`.
   beta = {
-    version = "5.4.0-main.63916c2f";
+    version = "5.4.0-main.e4f678e0";
     owner = "Gentleman-Programming";
-    rev = "63916c2f0f5c42b2ba82058807e89b5c7c09bde4";
-    hash = "sha256-g8YYGYWijw0aocj3Vk25uWk3uh1buvNBspuMAg2kv+Q=";
+    rev = "e4f678e082939535201fb804903bb304eebfbebd";
+    hash = "sha256-8mpgmau8ElXC7YDWi2SvyNt1LJwRFPsmUtm1Nn5809Q=";
     vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = false;
   };
@@ -71,10 +71,10 @@
   # `providers.<name>.package` exists for, and why an OpenCode configuration
   # without it fails to render from this generation on.
   contract = {
-    version = "5.4.0-main.23a25f9b1-declarative-config";
+    version = "5.4.0-main.51b907aa7-declarative-config";
     owner = "0xErwin1";
-    rev = "23a25f9b18e8fdfd69f18d7f65562098e362ed46";
-    hash = "sha256-y4IPmAwB7IMhYdTyCwJ2IACIqelzwU9oGNpYMTd5HBQ=";
+    rev = "51b907aa7acc8a6af249a5e4523cfd51fba929d7";
+    hash = "sha256-fIq1tymPXp/Rb2FZsuUT7A2tlB5RmlJgiP5g1BjBRy8=";
     vendorHash = "sha256-07NFKsgMwLeJ98qNmma88owCXLdN8kofUMACTXi/FFc=";
     providesContract = true;
   };
