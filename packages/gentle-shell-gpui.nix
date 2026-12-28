@@ -22,8 +22,8 @@
   xorg,
   libxkbcommon,
   alsa-lib,
-  version ? "0.1.39",
-  hash ? "sha256-JKEr7C847peXZwjlhGaof6j5EmbTOwmxhqt70Sf8ViU=",
+  version ? "0.1.40",
+  hash ? "sha256-kpVbabmVyrpEFBdFeGXqXTrysxHCUe3ulKa2tDLEx50=",
 }:
 
 stdenv.mkDerivation {

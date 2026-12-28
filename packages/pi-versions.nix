@@ -22,10 +22,10 @@
 # Refresh main with:
 #   git ls-remote https://github.com/Gentleman-Programming/gentle-shell main
 #
-# `stable` is npm's `gentle-pi@5.6.0`, which needs Node >= 22.19 and Pi >= 1.2.0.
+# `stable` is npm's `gentle-pi@5.6.1`, which needs Node >= 22.19 and Pi >= 1.2.0.
 # Pinning the npm source makes a switch
 # converge on the release this flake tested, rather than whatever `latest`
-# resolves to when Pi runs its installer. `rev` is the commit the `v5.6.0`
+# resolves to when Pi runs its installer. `rev` is the commit the `v5.6.1`
 # tag peels to, which is where the launcher build comes from.
 #
 # `gentleAi` is the Gentle AI runtime the launcher build carries in its package
@@ -201,11 +201,11 @@ let
 in
 {
   stable = {
-    source = "npm:gentle-pi@5.6.0";
+    source = "npm:gentle-pi@5.6.1";
 
-    version = "5.6.0";
-    rev = "0eee2410e8cbf10140888a794342f26b45b4fa37";
-    archiveHash = "sha256-J1U/MrGpv+h4LPjPMbFvUWlP66BXO698T2Wh8W9z9HE=";
+    version = "5.6.1";
+    rev = "6c1f9e55098bebd624d60f48755ea3061fe0dc68";
+    archiveHash = "sha256-hZ6/u+EuAkVmVdPkdZ/b2wkyBrzs+axeOhJwh33UjJs=";
     pnpmDepsHash = "sha256-JQ54t4DfAsJCHubhchhceVZQlCHmcfUrI/BfIsIRBmI=";
     gentleAi = gentleAi_5_4_0;
   };
@@ -214,8 +214,8 @@ in
   # Gentle AI's own: a pin is how a flake expresses a branch, and refreshing
   # it is what letting Pi install the tip of main again would have done.
   #
-  # This revision is the tip of gentle-shell's `main`, 2 commits past the
-  # commit the `v5.6.0` tag peels to; `package.json` there reads `5.6.0`,
+  # This revision is the tip of gentle-shell's `main`, the same commit the
+  # `v5.6.1` tag peels to; `package.json` there reads `5.6.1`,
   # the release `stable` above names on npm. The `-main.` prerelease label keeps a build
   # from here from being mistaken for that published release.
   #
@@ -224,9 +224,9 @@ in
   # selecting the separately pinned beta channel does not change the plugin's
   # installer target.
   main = {
-    version = "5.6.0-main.1fdb69f4";
-    rev = "1fdb69f489d086f65669c991438f5d25c818e066";
-    archiveHash = "sha256-UbOsnzozDNNLeQ0KM25tQY56CqVMPUO+/yWYUdchjus=";
+    version = "5.6.1-main.6c1f9e55";
+    rev = "6c1f9e55098bebd624d60f48755ea3061fe0dc68";
+    archiveHash = "sha256-hZ6/u+EuAkVmVdPkdZ/b2wkyBrzs+axeOhJwh33UjJs=";
     pnpmDepsHash = "sha256-JQ54t4DfAsJCHubhchhceVZQlCHmcfUrI/BfIsIRBmI=";
     gentleAi = gentleAi_5_4_0;
   };
