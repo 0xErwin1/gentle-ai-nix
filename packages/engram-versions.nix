@@ -11,9 +11,9 @@
   # read from the release's own `plugin/pi/package.json`, not from npm's
   # `latest`: the plugin's own tags can run ahead of the core release.
   stable = {
-    version = "3.9.0";
-    rev = "v3.9.0";
-    hash = "sha256-f08asWbGdlOtO9VxxOd/b+MqBnGjv44zGLxG1HbqdxQ=";
+    version = "3.10.0";
+    rev = "v3.10.0";
+    hash = "sha256-U3SOM2VdjTYUep0IgNLVA/pTt6pqo9aCYkOVnvcDoEw=";
     vendorHash = "sha256-nWYwLLVns/KDBxvklj7YCHOBKLNAc7LvDHq4blkKA7g=";
   };
 
@@ -25,13 +25,13 @@
   # the plugin is built from the same source and linked into the rendered tree.
   #
   # The version carries the `-main.` prerelease tag so a build from here is
-  # never mistaken for a release. This revision is 5 commits past the commit
-  # the `v3.9.0` tag points at, and the plugin at this pin still reads that
-  # release's `gentle-engram@0.10.0`.
+  # never mistaken for a release. This revision is the commit the `v3.10.0`
+  # tag points at, and the plugin at this pin still reads that release's
+  # `gentle-engram@0.10.0`.
   main = {
-    version = "3.9.0-main.50ac5e69";
-    rev = "50ac5e695e0d3a7ae87d75147ccc5240c81aa4d4";
-    hash = "sha256-L07yKSJne/05WqNV3i3N8rGZS9ec+o3cIyWCDOlX8/Q=";
+    version = "3.10.0-main.038e79d1";
+    rev = "038e79d1005c962b234f605ca27055f414936216";
+    hash = "sha256-U3SOM2VdjTYUep0IgNLVA/pTt6pqo9aCYkOVnvcDoEw=";
     vendorHash = "sha256-nWYwLLVns/KDBxvklj7YCHOBKLNAc7LvDHq4blkKA7g=";
   };
 }
