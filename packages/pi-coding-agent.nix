@@ -40,8 +40,10 @@ buildNpmPackage {
   # whichever `node` a shebang finds on PATH.
   postInstall = ''
     rm -rf $out/bin
+    # Quoted for the same reason as gentle-shell's launcher: a consumer reads
+    # the shim to locate the @earendil-works/pi-coding-agent package root.
     makeWrapper ${lib.getExe nodejs} $out/bin/pi \
-      --add-flags "$out/lib/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js"
+      --add-flags "\"$out/lib/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js\""
   '';
 
   doInstallCheck = true;

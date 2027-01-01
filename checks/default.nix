@@ -2106,6 +2106,44 @@ in
         touch "$out"
       '';
 
+  # gentle-shell-gpui finds the gentle-pi package (and Pi's own) by reading its
+  # launcher: the shell wrapper's quoted Node script, then the package.json above
+  # it. An unquoted flag leaves that resolver with nothing and the window reports
+  # "Couldn't find the gentle-pi package".
+  gentleShellLauncherPackageResolvable =
+    pkgs.runCommandLocal "gentle-ai-check-gentle-shell-launcher-package" { }
+      ''
+        set -euo pipefail
+
+        package_of() {
+          local bin="$1" want="$2" script dir name
+          script="$(grep -oE '"[^"]*\.(m|c)?js"' "$bin" | head -1 | tr -d '"')"
+          [ -n "$script" ] || {
+            echo "$bin names no quoted Node script, so its package root cannot be found" >&2
+            return 1
+          }
+          dir="$(dirname "$script")"
+          while [ "$dir" != "/" ] && [ ! -f "$dir/package.json" ]; do
+            dir="$(dirname "$dir")"
+          done
+          [ -f "$dir/package.json" ] || {
+            echo "no package.json above $script" >&2
+            return 1
+          }
+          name="$(grep -m1 -oE '"name"[[:space:]]*:[[:space:]]*"[^"]*"' "$dir/package.json" | sed -E 's/.*"([^"]*)"$/\1/')"
+          [ "$name" = "$want" ] || {
+            echo "$bin runs $script in package $name, wanted $want" >&2
+            return 1
+          }
+        }
+
+        package_of ${self.packages.${system}.gentle-shell}/bin/gentle-shell gentle-pi
+        package_of ${self.packages.${system}.gentle-shell-main}/bin/gentle-shell gentle-pi
+        package_of ${self.packages.${system}.pi-coding-agent}/bin/pi @earendil-works/pi-coding-agent
+
+        touch "$out"
+      '';
+
   # Engram's cloud sync is environment only: `engram mcp` and `engram serve`
   # start autosync from ENGRAM_CLOUD_AUTOSYNC, ENGRAM_CLOUD_SERVER and
   # ENGRAM_CLOUD_TOKEN, and every client runs the `engram` on PATH. Declaring a

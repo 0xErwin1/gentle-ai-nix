@@ -122,8 +122,12 @@ stdenv.mkDerivation (finalAttrs: {
     # that ships inside the tree asks the loader for libportaudio.so.2 at
     # runtime, so the library has to be on the search path of the launcher and
     # of the Pi it spawns. Suffixing keeps a caller's own path intact.
+    # The script path is quoted so a consumer that reads the wrapper to find
+    # the gentle-pi package root (gentle-shell-gpui's launcher_script takes a
+    # shell wrapper's quoted Node script and walks up to its package.json)
+    # resolves it; an unquoted flag leaves it looking for the package nowhere.
     makeWrapper ${lib.getExe nodejs} $out/bin/gentle-shell \
-      --add-flags "$out/lib/gentle-shell/bin/gentle-shell.mjs" \
+      --add-flags "\"$out/lib/gentle-shell/bin/gentle-shell.mjs\"" \
       --suffix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ portaudio ]} ${
         lib.optionalString (pi != null) "--set-default GENTLE_SHELL_PI ${lib.getExe' pi "pi"}"
       }
